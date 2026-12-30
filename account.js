@@ -4,7 +4,7 @@
    Both values below are public by design: they name the project and grant nothing.
    What keeps each list private is firestore.rules, which must be published in the Firebase console. */
 (() => {
-  const FB = { apiKey: '', projectId: '' };
+  const FB = { apiKey: 'AIzaSyATtQ_-n_GQY9q1tPNhrN0uVpaEsyXBdN0', projectId: 'first-row-b6906' };
   const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:', TOKEN = 'https://securetoken.googleapis.com/v1/token', STORE = 'https://firestore.googleapis.com/v1/';
   if (!FB.apiKey || !FB.projectId) return;
 

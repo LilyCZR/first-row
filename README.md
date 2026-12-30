@@ -8,4 +8,4 @@ The site is `index.html` plus `account.js`. It needs no server or build step. Wi
 
 ## Accounts
 
-`account.js` adds optional email and password accounts through Firebase (Authentication and Cloud Firestore, free Spark plan). To turn them on, publish `firestore.rules` in the Firebase console, then fill in `apiKey` and `projectId` at the top of `account.js`. Both values are public by design; the rules are what keep each list private. While they are empty, the site has no accounts and saves in the browser only.
+`account.js` adds optional email and password accounts through Firebase (Authentication and Cloud Firestore, free Spark plan). `apiKey` and `projectId` at the top of `account.js` name the Firebase project, and `firestore.rules` must be published in its console. Both values are public by design; the rules are what keep each list private. While they are empty, the site has no accounts and saves in the browser only.
