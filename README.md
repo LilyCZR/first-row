@@ -4,4 +4,8 @@ Research opportunities for UIUC students: programs, labs and TA positions, with 
 
 First Row is an independent site. It is not affiliated with, sponsored by or endorsed by the University of Illinois Urbana-Champaign or any program listed. Dates and rules can change, and the program's own page decides.
 
-The whole site is `index.html`. It needs no server or build step. Saved lists stay in each visitor's own browser.
+The site is `index.html` plus `account.js`. It needs no server or build step. Without an account, saved lists stay in the visitor's own browser.
+
+## Accounts
+
+`account.js` adds optional email and password accounts through Firebase (Authentication and Cloud Firestore, free Spark plan). To turn them on, publish `firestore.rules` in the Firebase console, then fill in `apiKey` and `projectId` at the top of `account.js`. Both values are public by design; the rules are what keep each list private. While they are empty, the site has no accounts and saves in the browser only.
