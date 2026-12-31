@@ -10,6 +10,7 @@
 
   const KEY = 'fr-session', DOCS = `projects/${FB.projectId}/databases/(default)/documents`;
   const NET = 'Could not reach the account service. Check your connection and try again.';
+  const SPAM = `It usually lands in the spam folder, so look there for noreply@${FB.projectId}.firebaseapp.com.`;
   const GUEST = 'Not logged in. Your list is saved in this browser only.';
   const SAY = {
     EMAIL_EXISTS: 'That email already has an account. Log in instead.',
@@ -49,12 +50,14 @@
   /* one document per account, lists/{user id}, with a map: item id -> JSON text */
   const str = (v, n) => String(v ?? '').slice(0, n);
   const clean = b => ({ s: Math.min(5, Math.max(0, b.s | 0)), n: str(b.n, 2000), ...(b.name && { name: str(b.name, 120), date: /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : '', url: /^https?:\/\//.test(b.url) ? str(b.url, 2000) : '' }) });
+  /* the visitor's profile sits in the same map under this key, which no saved item uses */
+  const PROFILE = '-profile';
   async function read() {
     let d;
-    try { d = await store(`${DOCS}/lists/${me.u}`); } catch (e) { if (e.status === 404) return {}; throw e; }
-    const N = {};
-    for (const [id, v] of Object.entries(d.fields?.items?.mapValue?.fields || {})) try { N[id] = clean(JSON.parse(v.stringValue)); } catch {}
-    return N;
+    try { d = await store(`${DOCS}/lists/${me.u}`); } catch (e) { if (e.status === 404) return { N: {}, R: null }; throw e; }
+    const N = {}; let R = null;
+    for (const [id, v] of Object.entries(d.fields?.items?.mapValue?.fields || {})) try { const x = JSON.parse(v.stringValue); if (id === PROFILE) R = x; else N[id] = clean(x); } catch {}
+    return { N, R };
   }
   /* changes made close together go out as one write, and writes go out one at a time */
   function writer(u) {
@@ -66,7 +69,7 @@
           next = null;
           if (me?.u !== u) throw new Error(NET);
           const F = {}, paths = [];
-          for (const [i, x] of q.m) { paths.push('items.`' + i.replace(/[\\`]/g, '\\$&') + '`'); if (x) F[i] = { stringValue: JSON.stringify(clean(x)) }; }
+          for (const [i, x] of q.m) { paths.push('items.`' + i.replace(/[\\`]/g, '\\$&') + '`'); if (x) F[i] = { stringValue: JSON.stringify(i === PROFILE ? x : clean(x)) }; }
           return store(`${DOCS}:commit`, { writes: [{ update: { name: `${DOCS}/lists/${u}`, fields: { items: { mapValue: { fields: F } } } }, updateMask: { fieldPaths: paths } }] });
         });
       }
@@ -85,10 +88,10 @@
         if (!me || busy || ctx.pending()) return;
         busy = true; const who = me;
         try {
-          const g = ctx.gen(), N = await read();
+          const g = ctx.gen(), { N, R } = await read();
           if (me !== who || !ctx.fresh(g)) return;
           seen = Date.now();
-          if (await ctx.attach(w, N, who.u)) { warned = false; ctx.msg('Saved to your account.'); }
+          if (await ctx.attach(w, N, who.u) && await ctx.profile?.(R, who.u) !== false) { warned = false; ctx.msg('Saved to your account.'); }
         } catch (e) {
           if (me !== who) return;
           if (DEAD.includes(e.code)) { forget(); ctx.lost(); form('login', 'Your login has expired. Log in again.'); }
@@ -104,10 +107,14 @@
         ctx.box.innerHTML = `<p class="lead">Logged in as <strong id="who"></strong>. Your applications are saved to this account.</p>
           <p id="acst" role="status" style="margin-top:12px;font-weight:700"></p>
           <p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px"><button id="out-btn">Log out</button><button id="chg">Change password</button></p><p id="chgmsg" role="status" style="margin-top:10px"></p>
-          <form id="del" style="margin-top:40px;max-width:420px"><h3>Delete account</h3>
-          <p>This erases your account and saved applications for good.</p>
-          <label for="delpw" style="margin-top:12px">Password<input id="delpw" type="password" autocomplete="current-password" required></label>
-          <button style="margin-top:12px">Delete my account</button><p id="delmsg" role="alert"></p></form>`;
+          <div style="margin-top:40px;max-width:420px"><button id="del0" aria-expanded="false" aria-controls="del">Delete account</button>
+          <form id="del" hidden style="margin-top:18px;display:grid;gap:14px" autocomplete="off"><h3>Delete account</h3>
+          <p>This erases your account, saved applications and profile for good. To confirm, type the email and password of this account.</p>
+          <label for="delem">Email<input id="delem" type="email" autocomplete="off" maxlength="254" required></label>
+          <label for="delpw">Password<input id="delpw" type="password" autocomplete="new-password" maxlength="200" required></label>
+          <p style="display:flex;flex-wrap:wrap;gap:12px"><button>Delete my account</button><button type="button" id="delno">Cancel</button></p><p id="delmsg" role="alert"></p></form></div>`;
+        const ask = on => { $('del').hidden = !on; $('del').style.display = on ? 'grid' : 'none'; $('del0').hidden = on; $('del0').setAttribute('aria-expanded', on); $('del').reset(); $('delmsg').textContent = ''; $(on ? 'delem' : 'del0').focus(); };
+        $('del').style.display = 'none'; $('del0').onclick = () => ask(true); $('delno').onclick = () => ask(false);
         $('who').textContent = me.e;
         $('out-btn').onclick = async () => {
           if (!await ctx.settled() && !warned) { warned = true; ctx.msg('Some changes have not reached your account yet. Log out again to discard them.'); return; }
@@ -115,11 +122,13 @@
         };
         $('chg').onclick = async e => {
           const b = e.target; b.disabled = true;
-          try { await reset(me.e); $('chgmsg').textContent = 'We sent you an email with a link to choose a new password. Check your spam folder too.'; }
+          try { await reset(me.e); $('chgmsg').textContent = 'We sent you an email with a link to choose a new password. ' + SPAM; }
           catch (x) { $('chgmsg').textContent = x.message; b.disabled = false; }
         };
         $('del').onsubmit = async e => {
-          e.preventDefault(); const b = $('del').querySelector('button'); b.disabled = true;
+          e.preventDefault(); const b = $('del').querySelector('button');
+          if ($('delem').value.trim().toLowerCase() !== me.e.toLowerCase()) { $('delmsg').textContent = 'That is not the email of this account.'; return; }
+          b.disabled = true;
           try {
             const j = await auth('signInWithPassword', { email: me.e, password: $('delpw').value, returnSecureToken: true });
             take(j);
@@ -143,7 +152,7 @@
           <label for="em">Email<input id="em" type="email" autocomplete="${reg ? 'email' : 'username'}" maxlength="254" required></label>
           ${fgt ? '' : `<label for="pw">Password<input id="pw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" ${reg ? 'minlength="10" aria-describedby="pwh"' : ''} maxlength="200" required></label>
           <label for="see" style="display:flex;align-items:center;gap:8px;min-height:32px"><input id="see" type="checkbox" style="width:20px;height:20px;min-height:0;margin:0"><span>Show password</span></label>`}
-          ${reg ? '<p class="meta" id="pwh">At least 10 characters. Do not reuse your NetID password.</p><p class="meta">Your email and saved list are stored with Google Firebase. You can delete them here at any time.</p>' : ''}
+          ${reg ? '<p class="meta" id="pwh">At least 10 characters. Do not reuse your NetID password.</p><p class="meta">Your email, saved list and profile are stored with Google Firebase. You can delete them here at any time.</p>' : ''}
           <button>${go}</button><p id="err" role="alert"></p>
           <p>${reg || fgt ? 'Already have an account?' : 'New here?'} <a href="#account" data-go="${reg || fgt ? 'login' : 'register'}">${reg || fgt ? 'Log in' : 'Create an account'}</a></p>
           ${reg || fgt ? '' : '<p><a href="#account" data-go="reset">Forgot password?</a></p>'}</form>`;
@@ -154,9 +163,9 @@
           e.preventDefault();
           const f = e.target, b = f.querySelector('button'), email = $('em').value.trim(); b.disabled = true; $('err').textContent = '';
           try {
-            if (fgt) { await reset(email); $('err').textContent = 'If that email has an account, a reset link is on its way. Check your spam folder too.'; return; }
+            if (fgt) { await reset(email); $('err').textContent = 'If that email has an account, a reset link is on its way. ' + SPAM; return; }
             take(await auth(reg ? 'signUp' : 'signInWithPassword', { email, password: $('pw').value, returnSecureToken: true }));
-            signedIn(); location.hash = 'mine'; await sync();
+            signedIn(); location.hash = reg && !ctx.hasProfile?.() ? 'profile' : 'mine'; await sync();
           } catch (x) { if (f.isConnected) { $('err').textContent = x.message; b.disabled = false; } }
         };
       }
