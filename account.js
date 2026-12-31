@@ -82,6 +82,7 @@
   window.SITE_API = {
     async start(ctx) {
       let w = null, busy = false, seen = 0, warned = false;
+      const name = (nav, tab) => { ctx.link.textContent = nav; if ($('sg0')) $('sg0').textContent = tab; };
       const nudge = on => { if ($('mineacct')) $('mineacct').hidden = !on; };
 
       async function sync() {
@@ -103,7 +104,7 @@
 
       function signedIn() {
         w = writer(me.u); nudge(false);
-        ctx.link.textContent = 'Account';
+        name('Account', 'Account settings');
         ctx.box.innerHTML = `<p class="lead">Logged in as <strong id="who"></strong>. Your applications are saved to this account.</p>
           <p id="acst" role="status" style="margin-top:12px;font-weight:700"></p>
           <p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px"><button id="out-btn">Log out</button><button id="chg">Change password</button></p><p id="chgmsg" role="status" style="margin-top:10px"></p>
@@ -145,7 +146,7 @@
       function form(mode, note = '') {
         const reg = mode === 'register', fgt = mode === 'reset', keep = $('em')?.value || '';
         const go = reg ? 'Create account' : fgt ? 'Send reset link' : 'Log in';
-        ctx.link.textContent = 'Log in'; nudge(true);
+        name('Log in', 'Log in'); nudge(true);
         ctx.box.innerHTML = `<p class="lead">An account keeps your saved list on all your devices. The rest of the site works without one.</p>
           <form id="auth" style="max-width:420px;margin-top:24px;display:grid;gap:14px">
           <h3 style="font-size:22px">${reg ? 'Create an account' : fgt ? 'Reset password' : 'Log in'}</h3>
