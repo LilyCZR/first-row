@@ -53,7 +53,11 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header class="top band"><nav aria-label="Pages"><b><a href="#home"><svg viewBox="0 0 17 28" aria-hidden="true"><ellipse cx="8.500" cy="10" rx="5.500" ry="10" fill="#ffd23f"/><path d="M8.500 1v17M5.500 3v14M11.500 3v14" stroke="#e08e00" stroke-dasharray="2 1.600" fill="none"/><path d="M8.500 28C1 25 0 17 1 10c4 3 7 8 7.500 18zM8.500 28c7.500-3 8.500-11 7.500-18-4 3-7 8-7.500 18z" fill="#3f9d57"/></svg><span>First Row<small>Research opportunities for UIUC students</small></span></a></b><div id="navs"><a href="#find">Find</a><a href="#tara--labs">UIUC labs</a><a href="#mail">Email a professor</a><a href="#mine">My applications</a><a href="#tara">TA and RA</a><a href="#cpt">F-1 and CPT</a><a href="#account" id="acctlink">Account</a></div><label class="lang" for="lang"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2.500 7.300h15M2.500 12.700h15"/></g></svg><select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option><option value="ko">한국어</option><option value="es">Español</option></select></label></nav></header>
+<header class="top band"><nav aria-label="Pages"><b><a href="#home"><svg viewBox="0 0 17 28" aria-hidden="true"><ellipse cx="8.500" cy="10" rx="5.500" ry="10" fill="#ffd23f"/><path d="M8.500 1v17M5.500 3v14M11.500 3v14" stroke="#e08e00" stroke-dasharray="2 1.600" fill="none"/><path d="M8.500 28C1 25 0 17 1 10c4 3 7 8 7.500 18zM8.500 28c7.500-3 8.500-11 7.500-18-4 3-7 8-7.500 18z" fill="#3f9d57"/></svg><span>First Row<small>Research opportunities for UIUC students</small></span></a></b><div id="navs"><a href="#find">Find</a><a href="#tara--labs">UIUC labs</a><a href="#mail">Email a professor</a><a href="#mine">My applications</a><a href="#tara">TA and RA</a><a href="#cpt">F-1 and CPT</a><a href="#account" id="acctlink" aria-haspopup="true" aria-expanded="false" aria-controls="acmenu">Account</a></div><label class="lang" for="lang"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2.500 7.300h15M2.500 12.700h15"/></g></svg><select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option><option value="ko">한국어</option><option value="es">Español</option></select></label></nav></header>
+<!-- the account menu: opens under Account on hover, on tap, or from the keyboard -->
+<style>#acmenu{position:absolute;z-index:30;width:max-content;min-width:210px;max-width:calc(100vw - 24px);padding-top:6px}#acmenu[hidden]{display:none}#acmenu ul{list-style:none;margin:0;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #0006}
+#acmenu a,#acmenu button{display:flex;align-items:center;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:none;color:var(--ink);font-family:inherit;font-weight:600;font-size:16px;line-height:1.3;text-align:left;text-decoration:none}#acmenu a:hover,#acmenu button:hover{background:var(--pale)}#acmenu a[aria-current]{box-shadow:inset 3px 0 0 #ff5f05;background:var(--pale)}#acmenu li:last-child:not([hidden]) button{border-top:1px solid var(--line);border-radius:0 0 8px 8px}</style>
+<div id="acmenu" hidden><ul aria-label="Account"><li><a href="#account" id="sg0">Account settings</a></li><li><a href="#profile">Your profile</a></li><li><a href="#mine">My applications</a></li><li><a href="#account" id="mlang">Language</a></li><li id="mout" hidden><button type="button">Log out</button></li></ul></div>
 <main>
 
 <style>
@@ -193,12 +197,6 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 #st{font-size:14px;color:var(--soft);margin-top:14px}
 @media(max-width:760px){.tr{grid-template-columns:1fr 1fr}.tr>div:first-child,.tr>input{grid-column:1/-1}.tr>button{justify-self:end}#add{grid-template-columns:1fr 1fr}#add label:nth-child(3){grid-column:1/-1}}
 </style>
-<!-- one switch for the three account pages; route() shows it and moves the thumb -->
-<style>#acseg{background:#13294b;padding-block:14px 0}#acseg>div{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px;padding:4px;border-radius:14px;background:#0c1b34;box-shadow:inset 0 0 0 1px #3b5178}
-#acseg i{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:10px;background:#ffd23f;transition:transform .25s ease}
-#acseg a{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 8px;border-radius:10px;color:#d6dfee;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;transition:color .25s ease}#acseg a:hover{color:#fff}#acseg a[aria-current]{color:#13294b}#acseg a:focus-visible{outline-color:#fff}
-@media(max-width:420px){#acseg a{font-size:14px;padding-inline:4px}}@media(prefers-reduced-motion:reduce){#acseg i,#acseg a{transition:none}}</style>
-<div id="acseg" class="band" role="navigation" aria-label="Account" hidden><div><i aria-hidden="true"></i><a href="#account" id="sg0">Account settings</a><a href="#profile">Your profile</a><a href="#mine">My applications</a></div></div>
 <section data-v="mine" hidden>
 <div class="band head"><h1 tabindex="-1">My applications</h1>
 <p class="lead">Everything you save. Passed deadlines and rejections move to the bottom.</p></div>
@@ -365,6 +363,8 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div class="band head"><h1 tabindex="-1">Account</h1></div>
 <div class="band body">
 <div id="acct"><p class="lead">Your saved list is kept in this browser. It will not appear on your phone or another computer, and clearing your browser data erases it.</p><p id="acst" style="margin-top:16px;font-weight:700"></p></div>
+<p style="margin-top:28px"><a href="#profile">Edit your profile</a></p>
+<div style="max-width:420px;margin-top:44px"><h3>Language</h3><select id="lang2" aria-label="Language" style="margin-top:10px"><option value="en">English</option><option value="zh">简体中文</option><option value="ko">한국어</option><option value="es">Español</option></select></div>
 <div style="max-width:68ch;margin-top:44px"><h3>What this site stores</h3><p style="margin-top:10px">Without an account, your saved list, notes and profile stay in this browser.</p><p style="margin-top:10px">With an account, your email, saved list, statuses, notes and profile, including your GPA if you give it, are stored with Google Firebase. They are used only to run your account and to sort opportunities for you. Other visitors cannot see them, but the person who runs this site can, so leave private details out of your notes.</p><p style="margin-top:10px">Your password is handled by Google. This site's owner cannot see it. Google also logs IP addresses for a few weeks.</p><p style="margin-top:10px">To erase your data, log in and use Delete account on this page. It removes your login, list and profile. Google may take up to 180 days to clear its backups.</p></div>
 <div id="reports"></div>
 </div>
@@ -881,10 +881,9 @@ if(!ver()[2].t)$('m9').value=[...$('m9').options].some(o=>o.value===t)?t:'';abou
 function about(){const o=by[ML];$('ml').hidden=!o||$('m2').value.trim()!==o.name.split(' ').pop()||$('mp').value!=='join';if($('ml').hidden)return;$('ml').querySelector('.mn').textContent=o.name;$('ml').querySelector('.mt2').textContent=o.note;$('ml').querySelector('a').href=o.url}
 /* NB: came through the first-research page, so professor links open the version for beginners. PN: whose paper is in the draft */
 var NB=false,PN='';$('m0').addEventListener('input',()=>{AD=false;if($('m0').value!=='d')NB=false});$('m3').addEventListener('input',()=>YU=!!$('m3').value);$('m9').addEventListener('input',()=>{TU=$('m9').value;TL=ML});['m5','m6'].forEach(i=>$(i).addEventListener('input',()=>PN=$('m2').value));
-function seg(v){const a=[...document.querySelectorAll('#acseg a')],i=a.findIndex(x=>x.hash==='#'+v);$('acseg').hidden=i<0;if(i<0)return;a.forEach((x,k)=>k===i?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));document.querySelector('#acseg i').style.transform=`translateX(${i*100}%)`}
 function route(keep){if(location.hash==='#start')NB=true;let h=location.hash.slice(1);if(h==='mail'){fill();mail()}if(h.startsWith('find--')){if(keep!==true)unpack(h);h='find'}if(h.startsWith('mail--')){const[,k,i]=h.split('--');if(keep!==true&&PU[k]){const was=$('mp').value;$('mp').value=k;const nl=k==='join'&&!!by[i]&&lab(by[i])&&by[i].new,nw=NB||was==='join'&&$('m0').value==='d'&&!AD;AD=nl&&!nw;pur(/^[a-d]$/.test(i)?i:k==='join'&&(nw||nl)?'d':'');if(PN&&PN!==$('m2').value)$('m5').value=$('m6').value=PN='';if(by[i]){const n=by[i].name.split(' ').pop();if($('m2').value!==n)$('m5').value=$('m6').value='';$('m2').value=n}ML=by[i]?i:'';fill();mail()}h='mail';if(keep!==true)try{history.replaceState(history.state,'','#mail')}catch{}}
 if(location.hash==='#find'&&keep!==true)try{history.replaceState(history.state,'','#'+pack())}catch{}
-if(h==='tara'&&LV){labv(false);if(keep!==true)TF=TC=TM='';tlist()}if(h==='tara--labs'){if(!LV||keep!==true){TF='lab';TC=TM='';TN=20}labv(true);tlist();h='tara'}let Y=0;if(h==='tara'&&keep!==true&&history.state?.tl){[TF,TC,TM,TN,Y]=history.state.tl;tlist()}const v=V.some(e=>e.dataset.v===h)?h:'home';V.forEach(e=>e.hidden=e.dataset.v!==v);seg(v);
+if(h==='tara'&&LV){labv(false);if(keep!==true)TF=TC=TM='';tlist()}if(h==='tara--labs'){if(!LV||keep!==true){TF='lab';TC=TM='';TN=20}labv(true);tlist();h='tara'}let Y=0;if(h==='tara'&&keep!==true&&history.state?.tl){[TF,TC,TM,TN,Y]=history.state.tl;tlist()}const v=V.some(e=>e.dataset.v===h)?h:'home';V.forEach(e=>e.hidden=e.dataset.v!==v);
 document.querySelectorAll('nav a').forEach(a=>a.hash===(v==='tara'&&LV?'#tara--labs':v==='profile'?'#account':'#'+v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const c=document.querySelector('#navs [aria-current]');$('navs').scrollLeft=c?c.offsetLeft-$('navs').offsetLeft-16:0;scrollTo(0,Y);titled()}
 /* the list's filters and position live in the browser history entry, so Back and reload bring them back */
 const tls=()=>{if(/^#tara/.test(location.hash))try{history.replaceState({...history.state,tl:[TF,TC,TM,TN,Math.round(scrollY)]},'')}catch{}};
@@ -894,6 +893,20 @@ var LV=false;const TH=[$('tlist').closest('section').querySelector('h1'),$('tlis
 function labv(on){if(on===LV)return;LV=on;$('tlist').closest('section').classList.toggle('lv',on);TH.forEach((e,i)=>e.textContent=on?['UIUC labs taking undergraduates','Choose your major to see the labs closest to it. Each lab\u2019s own page says how to apply.'][i]:TX[i])}
 function titled(){const h=document.querySelector('[data-v]:not([hidden]) .head h1');document.title=h?tr(h.textContent)+' | First Row':'First Row: '+tr('Research opportunities for UIUC students').replace(/^R/,'r')}
 $('navs').addEventListener('click',e=>{if(e.target.hash==='#tara'&&location.hash==='#tara'){TF=TC=TM='';TN=20;tlist();route(true);tls()}});
+/* the account menu. A mouse opens it by hovering and a click still goes to the page; a tap or the Enter key opens it instead */
+{const b=$('acctlink'),m=$('acmenu');let t=0,how='';
+const show=on=>{clearTimeout(t);if(on&&m.hidden){m.hidden=false;m.querySelectorAll('a').forEach(a=>a.id!=='mlang'&&!document.querySelector(`[data-v="${a.hash.slice(1)}"]`).hidden?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const r=b.getBoundingClientRect(),w=m.offsetWidth,W=document.documentElement.clientWidth;m.style.left=Math.max(12,Math.min(r.left+r.width/2-w/2,W-w-12))+scrollX+'px';m.style.top=r.bottom+scrollY+'px'}else if(!on)m.hidden=true;b.setAttribute('aria-expanded',on)};
+const later=()=>{clearTimeout(t);t=setTimeout(show,220,false)};
+[b,m].forEach(e=>{e.addEventListener('pointerenter',x=>x.pointerType==='mouse'&&show(true));e.addEventListener('pointerleave',x=>x.pointerType==='mouse'&&later())});
+b.addEventListener('pointerdown',x=>how=x.pointerType);
+b.addEventListener('click',x=>{const h=how;how='';if(h==='mouse'){show(false);return}x.preventDefault();const on=m.hidden;show(on);if(on&&!h)m.querySelector('a').focus()});
+b.addEventListener('keydown',x=>{if(x.key==='ArrowDown'){x.preventDefault();show(true);m.querySelector('a').focus()}});
+m.addEventListener('keydown',x=>{const L=[...m.querySelectorAll('a,button')].filter(e=>e.offsetParent),i=L.indexOf(document.activeElement);if(x.key==='ArrowDown'||x.key==='ArrowUp'){x.preventDefault();L[(i+(x.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}});
+m.addEventListener('focusout',x=>{if(x.relatedTarget&&!m.contains(x.relatedTarget)&&x.relatedTarget!==b)show(false)});
+document.addEventListener('keydown',x=>{if(x.key==='Escape'&&!m.hidden){const f=m.contains(document.activeElement);show(false);if(f)b.focus()}});
+document.addEventListener('pointerdown',x=>{if(!m.hidden&&!m.contains(x.target)&&!b.contains(x.target))show(false)});addEventListener('resize',()=>show(false));$('navs').addEventListener('scroll',()=>show(false));
+m.addEventListener('click',x=>{if(!x.target.closest('a,button'))return;show(false);if(x.target.closest('#mlang'))setTimeout(()=>{$('lang2').scrollIntoView({block:'center'});$('lang2').focus({preventScroll:true})},80);if(x.target.closest('#mout')){location.hash='account';$('out-btn')?.click()}})}
 addEventListener('hashchange',()=>{route();document.querySelector('[data-v]:not([hidden]) .head h1')?.focus({preventScroll:true})});
 
 /* finder */
@@ -1261,7 +1274,8 @@ const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode())node(n);
 [root,...root.querySelectorAll('[placeholder],[aria-label]')].forEach(attrs)}
 document.querySelectorAll('option:not([value])').forEach(o=>o.setAttribute('value',o.textContent));
 new MutationObserver(q=>{if(L==='en')return;for(const m of q){if(m.type==='characterData')node(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(n=>n.isConnected&&walk(n))}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label']});
-function lang(l){L=LG[l]?l:'en';document.documentElement.lang=LG[L][0];$('lang').value=L;walk(document.body);document.querySelectorAll('[data-l]').forEach(e=>{e.textContent=LX.x[e.dataset.l][L]||'';e.hidden=L==='en'});where();titled()}
+function lang(l){L=LG[l]?l:'en';document.documentElement.lang=LG[L][0];$('lang').value=$('lang2').value=L;walk(document.body);document.querySelectorAll('[data-l]').forEach(e=>{e.textContent=LX.x[e.dataset.l][L]||'';e.hidden=L==='en'});where();titled()}
+$('lang2').onchange=e=>{$('lang').value=e.target.value;$('lang').dispatchEvent(new Event('change'))};
 $('lang').onchange=e=>{const y=scrollY;lang(e.target.value);scrollTo(0,y);try{localStorage.setItem('uiuc-opps-lang',L)}catch{}};
 /* search words typed in another language become the English ones; anything else is looked up in the translated descriptions */
 O.forEach(o=>{o.cj=['zh','tw','ko'].map(l=>LX.n[l][o.id]||'').join(' ');o.es=norm(LX.n.es[o.id]||'')});

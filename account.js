@@ -82,7 +82,7 @@
   window.SITE_API = {
     async start(ctx) {
       let w = null, busy = false, seen = 0, warned = false;
-      const name = (nav, tab) => { ctx.link.textContent = nav; if ($('sg0')) $('sg0').textContent = tab; };
+      const name = (nav, tab) => { ctx.link.textContent = nav; if ($('sg0')) $('sg0').textContent = tab; if ($('mout')) $('mout').hidden = nav === 'Log in'; };
       const nudge = on => { if ($('mineacct')) $('mineacct').hidden = !on; };
 
       async function sync() {
