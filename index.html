@@ -93,6 +93,12 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div id="corn" role="group" aria-label="Programs by deadline"></div>
 </section>
 <div class="soil band"><div class="time" id="time"><label for="slide">Move through time</label><input type="range" id="slide" min="0" max="1000" value="0"><output id="span" for="slide"></output></div></div>
+<section class="band recs" id="recw">
+<div id="recy" hidden><h2>Recommended for you</h2><p class="lead"><span>Matched to your profile. Check each program's own rules before you apply.</span> <a href="#profile">Edit profile</a></p>
+<div id="recs"></div><p id="recn" hidden>Nothing open right now is a close match. More programs open in January and February.</p>
+<a class="all" href="#find">See everything, best matches first</a></div>
+<div id="recq"><div><h2>See research that fits you first</h2><p class="lead">Add your major, year and GPA, and the closest matches move to the top.</p></div><a class="btn solid" href="#profile">Fill in your profile</a></div>
+</section>
 <section class="band labs">
 <h2 id="lh">UIUC labs taking undergraduates</h2>
 <div id="labs" style="margin-top:10px"></div>
@@ -156,6 +162,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div class="chips" id="chips"></div>
 <div class="bar"><strong id="count" aria-live="polite"></strong><span class="rowb"><button id="share">Copy link to this view</button><button id="reset">Clear filters</button></span></div>
 <p id="nofit" hidden><span>No open research here states that it fits all your choices.</span> <a href="#tara--labs">See every lab</a> <a href="#mail">You can start by writing to a professor.</a></p>
+<p id="by" class="by" hidden><span></span><button type="button"></button><a href="#profile">Edit profile</a></p>
 <section id="top" hidden><h2></h2><p class="why">Each fits your choices, and is open now or closes at least two weeks from today. Ones that ask for no experience come first. Check any conditions shown.</p><div id="tops"></div></section>
 <h2 id="rest" hidden>All other results</h2>
 <div id="list"></div>
@@ -238,6 +245,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div class="mcs"><label class="col">Major <select id="tm"></select></label><label class="col">College <select id="tc"></select></label></div>
 <div class="quick" id="tq"></div>
 <p id="tn" role="status" style="margin:14px 0 10px;font-weight:700"></p>
+<p id="tby" class="by" hidden><span>Best matches for your profile come first.</span><a href="#profile">Edit profile</a></p>
 <div id="tlist" style="border-top:3px solid var(--ink)"></div>
 <button id="tmore">Show more</button>
 <p class="lead" style="margin-top:36px">Taken from department and lab pages, checked December 30, 2026. Openings change quickly, so confirm by email. Nothing current was found for Law.</p>
@@ -342,7 +350,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <label for="pexp">Have you done research before?<select id="pexp"><option value="">Choose if you like</option><option value="y">Yes</option><option value="n">No</option></select></label>
 <fieldset><legend>Fields you are interested in</legend><div class="checks" id="parea"></div></fieldset>
 <fieldset><legend>What you are looking for</legend><div class="checks" id="pkind"></div></fieldset>
-<div class="pgo"><button class="solid">Save profile</button><button type="button" id="pclr">Clear profile</button><p id="pst" role="status" style="margin:0"></p></div>
+<div class="pgo"><button class="solid">Save profile</button><button type="button" id="pclr">Clear profile</button><a id="pgo" href="#find" hidden>See your matches</a><p id="pst" role="status" style="margin:0"></p></div>
 </form>
 </div>
 </section>
@@ -524,6 +532,10 @@ nav b small{display:none}nav{padding-block:10px 0}
 #top{margin:22px 0 34px;padding:22px 24px 4px;background:var(--pale);border-radius:14px}#top[hidden]{display:none}
 #top h2{font-size:25px}#top .why{margin-top:4px;color:var(--soft);font-size:15px}#top .op{padding:18px 0}#top .op:last-child{border-bottom:0}
 #rest{font-size:21px;margin-bottom:4px}#top[hidden]+#rest{display:none}
+.recs{padding-bottom:clamp(28px,4vw,48px)}#recq{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}#recq[hidden]{display:none}#recq h2{font-size:25px}#recq .btn{text-decoration:none}#recn{padding:20px 0}
+.by{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}.by[hidden]{display:none}.by button{border:0;padding:0;color:var(--link);font-weight:560;text-decoration:underline;text-underline-offset:3px}
+.op .fit.off{color:var(--soft)}
+@media(max-width:640px){#recs .op:nth-child(n+4){display:none}}
 .op .fit{margin-top:8px;color:var(--good);font-weight:620;font-size:15px}
 @media(max-width:1000px){#labs{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){#labs{grid-template-columns:1fr;gap:12px}#labs .op{padding:16px}#labs .op:nth-child(n+4),.few .op:nth-child(n+3){display:none}#labs .op:not(.on) .nt{-webkit-line-clamp:2}#top{margin:16px 0 26px;padding:16px 14px 2px}.jobs li span{flex:1 0 100%;order:3}}
@@ -534,11 +546,11 @@ nav b small{display:none}nav{padding-block:10px 0}
 [data-v=start] .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}[data-v=start] .steps li{display:flex;flex-direction:column}[data-v=start] .steps li::before{background:var(--night);color:#fff}
 [data-v=start] .steps h2{font-size:22px;letter-spacing:0;line-height:1.25}[data-v=start] .steps p{margin-top:8px}
 .do{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:auto;padding-top:16px}.do .btn{display:inline-flex;align-items:center;min-height:46px;padding:4px 18px;text-decoration:none}.do .more{font-size:15px;min-height:24px}
-.yes{display:grid;grid-template-columns:1.2fr 1fr;gap:20px 44px;padding-top:28px;border-top:1px solid var(--line)}.yes h2{font-size:22px;letter-spacing:0}.yes ul{margin:10px 0 0;padding-left:1.15em}.yes li+li{margin-top:8px}
+.yes:not(.el){display:grid;grid-template-columns:1.2fr 1fr;gap:20px 44px;padding-top:28px;border-top:1px solid var(--line)}.yes:not(.el) h2{font-size:22px;letter-spacing:0}.yes:not(.el) ul{margin:10px 0 0;padding-left:1.15em}.yes:not(.el) li+li{margin-top:8px}
 .f1{background:var(--pale);border-radius:14px;padding:18px 20px}.f1 p{margin-top:6px}.f1 a{color:inherit}
 .src{margin-top:26px;font-size:14px;color:var(--soft)}.src a{color:inherit}
 @media(min-width:761px) and (max-width:1000px){.head .lead{max-width:58%}}
-@media(max-width:760px){[data-v=start] .steps{grid-template-columns:minmax(0,1fr);margin-bottom:8px}[data-v=start] .steps li{padding:0 0 26px 56px}[data-v=start] .steps p{margin-top:6px}.do{padding-top:12px}.yes{grid-template-columns:minmax(0,1fr);padding-top:22px}}
+@media(max-width:760px){[data-v=start] .steps{grid-template-columns:minmax(0,1fr);margin-bottom:8px}[data-v=start] .steps li{padding:0 0 26px 56px}[data-v=start] .steps p{margin-top:6px}.do{padding-top:12px}.yes:not(.el){grid-template-columns:minmax(0,1fr);padding-top:22px}}
 @media(max-width:700px){[data-v=start] .head .lead{display:block;font-size:16px}.first{margin-top:10px}}
 .ex{color:var(--ink)}
 .adr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:8px;font-size:14px}.adr .u{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;color:var(--soft);min-width:0}
@@ -546,6 +558,7 @@ nav b small{display:none}nav{padding-block:10px 0}
 #ob{position:fixed;z-index:50;left:16px;right:16px;bottom:16px;max-width:720px;margin:auto;padding:14px 18px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px}#ob[hidden]{display:none}#ob p{margin:0;font-weight:620}#ob .u{max-height:4.6em;overflow:auto}
 </style>
 <dialog id="dlg" aria-labelledby="dh"><form id="rf"><h3 id="dh">Report an error</h3><p id="dw"></p><p id="dp" hidden>Please leave out personal details.</p><label for="rt">What is wrong?<textarea id="rt" rows="4" maxlength="1000" required placeholder="The deadline moved to February 5"></textarea></label><div class="rowb"><button id="rs">Send</button><button type="button" id="rc">Cancel</button></div><p id="rm" role="status"></p></form></dialog>
+<script src="match.js"></script>
 <script src="account.js"></script>
 <script>
 {
@@ -909,7 +922,17 @@ const gcal=o=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text=
 /* January and February deadlines were compared with program sites on Dec 28 and 29; later ones that rest on the OUR database alone say so until they are checked */
 const raw=o=>o.date>='2027-02-01'&&o.ck[0]==='d'&&!o.dv&&left(o.date)>=0;
 const adr=u=>"";
-const row=o=>`<article class="op">${whenH(o)}<div><h3>${esc(o.name)}</h3><div class="meta"><span>${esc(o.host)}</span>${o.pay?`<span class="pay">${esc(o.pay)}</span>`:''}</div><div class="meta"><span class="el ${o.vis}${o.ck&&o.ck[0]==='o'?' ok':''}">${vl(o)}</span>${o.ck?`<span>${'from '+ckT(o.ck).replace(', ',', checked ')}</span>`:'<span>Not yet checked on the official site</span>'}${raw(o)?'<span>Deadline not yet checked on the official site</span>':''}${noY(o)||nyr(o)?'<span>Year not stated</span>':''}</div>${xp(o)}<p class="nt">${esc(o.note)}</p>${adr(o.url)}<div class="sub"><button class="mo" aria-expanded="false">Details</button>${lab(o)&&/^(Prof|Dr)\./.test(o.name)&&!NOMAIL.has(o.id)&&o.when!=='Closed for now'?`<a class="dm" href="#mail--join--${o.id}">${/^Dr/.test(o.name)?'Draft an email to this lab':'Draft an email to this professor'}</a>`:''}${o.our&&o.direct?`<a target="_blank" rel="noopener" href="${o.our}">Source: OUR database</a>`:''}${o.date&&left(o.date)>=0?`<a target="_blank" rel="noopener" href="${gcal(o)}">Add to Google Calendar</a>`:''}${REPORT_TO.startsWith('https://')?`<a class="rl" target="_blank" rel="noopener" href="${esc(FILL+encodeURIComponent(o.name))}">Report an error</a>`:`<button data-r="${o.id}">Report an error</button>`}</div></div><div class="acts"><a target="_blank" rel="noopener" class="btn main" href="${o.url}">${o.direct?'Official site':'OUR listing'}</a><button class="save" data-s="${o.id}" aria-pressed="${!!T[o.id]}" aria-label="${T[o.id]?'Saved:':'Save'} ${esc(o.name)}">${T[o.id]?'Saved':'Save'}</button></div></article>`;
+/* profile matching: see match.js. A year or status chosen in the filters wins over the profile. DL: the visitor asked for deadline order */
+let WAIT=false;try{WAIT=!!localStorage.getItem('fr-session')}catch{}/* logged in: give the account a moment to answer before asking for a profile */
+if(WAIT)setTimeout(()=>{WAIT=false;$('recq').hidden=hasP()},4000);
+let DL=false,MC={},MK='';const hasP=()=>typeof FRM!=='undefined'&&FRM.filled(P),byP=()=>hasP()&&!DL;
+const pf=()=>({...P,year:F.year||P.year||'',intl:F.intl?'y':P.intl||''});
+const fitP=o=>{const p=pf(),k=p.year+p.intl;if(k!==MK){MC={};MK=k}return MC[o.id]??=FRM.of(o,p,{labMajors:mOf[o.id],wants:XW.has(o.id),days:o.date?left(o.date):null})};
+/* closed or passed entries keep to the end, however well they match */
+const tier=o=>hasP()?fitP(o).tier-((o.date?left(o.date)<0:/^(Closed|Last closed|Not )/.test(o.when))?10:0):0;
+const whyP=o=>{if(!hasP()||o.ev)return'';const m=fitP(o),w=m.why.filter(x=>!(lab(o)&&x==='No experience needed'));return w.length?`<p class="fit${m.no||m.low?' off':''}">${w.map(x=>`<span>${x}</span>`).join(' \u00b7 ')}</p>`:''};
+const best=(r,n)=>FRM.top(r.filter(o=>!NOPICK.has(o.id)&&!o.ev&&!o.exp&&!o.opens&&(o.date?left(o.date)>=14&&left(o.date)<=SEASON:o.open)).map(o=>[o,fitP(o)]),pf(),n);
+const row=o=>`<article class="op">${whenH(o)}<div><h3>${esc(o.name)}</h3><div class="meta"><span>${esc(o.host)}</span>${o.pay?`<span class="pay">${esc(o.pay)}</span>`:''}</div><div class="meta"><span class="el ${o.vis}${o.ck&&o.ck[0]==='o'?' ok':''}">${vl(o)}</span>${o.ck?`<span>${'from '+ckT(o.ck).replace(', ',', checked ')}</span>`:'<span>Not yet checked on the official site</span>'}${raw(o)?'<span>Deadline not yet checked on the official site</span>':''}${noY(o)||nyr(o)?'<span>Year not stated</span>':''}</div>${xp(o)}${whyP(o)}<p class="nt">${esc(o.note)}</p>${adr(o.url)}<div class="sub"><button class="mo" aria-expanded="false">Details</button>${lab(o)&&/^(Prof|Dr)\./.test(o.name)&&!NOMAIL.has(o.id)&&o.when!=='Closed for now'?`<a class="dm" href="#mail--join--${o.id}">${/^Dr/.test(o.name)?'Draft an email to this lab':'Draft an email to this professor'}</a>`:''}${o.our&&o.direct?`<a target="_blank" rel="noopener" href="${o.our}">Source: OUR database</a>`:''}${o.date&&left(o.date)>=0?`<a target="_blank" rel="noopener" href="${gcal(o)}">Add to Google Calendar</a>`:''}${REPORT_TO.startsWith('https://')?`<a class="rl" target="_blank" rel="noopener" href="${esc(FILL+encodeURIComponent(o.name))}">Report an error</a>`:`<button data-r="${o.id}">Report an error</button>`}</div></div><div class="acts"><a target="_blank" rel="noopener" class="btn main" href="${o.url}">${o.direct?'Official site':'OUR listing'}</a><button class="save" data-s="${o.id}" aria-pressed="${!!T[o.id]}" aria-label="${T[o.id]?'Saved:':'Save'} ${esc(o.name)}">${T[o.id]?'Saved':'Save'}</button></div></article>`;
 const COL={"eng":["Grainger College of Engineering","ca-cs la-phys ra-rosu ra-gangwang ra-shenlong ra-huawang ra-vlasov ra-stinville ra-yuanweili ra-yu ra-hsiao ra-bayram ra-kumar ra-mitra ra-rosenbaum ra-rakheja ra-dallesasse ra-bernhard ra-godfrey ra-saif ra-ubi ra-dobrucki ra-krogstad ra-dahmen ra-hanzhao ra-bates ra-ceereu ra-statt ra-charpagne ra-abclab ra-yangzhao"],"las":["Liberal Arts and Sciences","ta-lls100 ta-lls279 ca-stat ca-math ca-chem ra-tremble ra-zhao ra-han ra-federmeier ra-fabiani ra-berenbaum ra-vieira ra-roach ra-csb ra-gennis ra-iml ra-ps292 ra-lalab ra-leakey ra-dolezal ra-odwyer ra-hrilab ra-sourcelab iujh ra-medieval"],"aces":["Agricultural, Consumer and Environmental Sciences","ra-tu ra-martinez ra-fish ra-cuthbertson ra-ogolsky ra-kanter ra-banerjee ra-hongchen ra-macias ra-ozturk ra-stasiewicz ra-torrico ra-turasan ra-ycwang job-ansc ra-guan ra-awes ra-antonson ra-frc ra-cropsci"],"ahs":["Applied Health Sciences","ra-mertes ra-rice ra-hernandez ra-tassitano ra-pindus ra-flaherty ra-fogerty"],"edu":["Education","ra-christianson ra-tree"],"bus":["Gies College of Business","ra-gbrl ra-dsrs disruption-lab"],"is":["Information Sciences","ra-chin"],"ler":["Labor and Employment Relations","ra-cji"],"media":["Media","ra-adv"],"sw":["Social Work","ra-socw"],"vet":["Veterinary Medicine","ra-gritton ra-zivgal"],"x":["Campus research institutes","ra-gravity ra-stone ra-connect"],"cross":["Campus-wide","hri-prize hri-gateway hri-odyssey ra-scd"],"faa":["Fine and Applied Arts","kam-curatorial"]},cOf={};Object.entries(COL).forEach(([k,v])=>v[1].split(' ').forEach(i=>cOf[i]=k));
 /* majors each listing suits. A listing can appear under several; add new ids here and in COL */
 const MAJ={"cs":["Computer and information sciences","ca-cs ra-rosu ra-gangwang ra-shenlong ra-chin ra-godfrey ra-hanzhao ra-bates ra-gravity ra-ubi ra-mitra ra-kumar ra-guan ra-connect ra-dsrs disruption-lab"],"ece":["Electrical and computer engineering","ra-vlasov ra-bayram ra-kumar ra-mitra ra-rosenbaum ra-rakheja ra-dallesasse ra-bernhard ra-godfrey ra-yangzhao ra-connect ra-yuanweili ra-yu disruption-lab"],"mech":["Mechanical, civil, industrial and nuclear engineering","ra-hsiao ra-saif ra-yu ra-ubi ra-ceereu ra-abclab ra-awes"],"mse":["Materials and chemical engineering","ra-stinville ra-yuanweili ra-krogstad ra-statt ra-charpagne ra-abclab ra-huawang"],"bioe":["Bioengineering","ra-dobrucki ra-huawang ra-yu ra-saif ra-vlasov ra-hsiao ra-ubi ra-yangzhao"],"math":["Mathematics and statistics","ca-stat ca-math ra-iml ra-odwyer ra-hanzhao ra-dsrs"],"phys":["Physics and astronomy","la-phys ra-vieira ra-gravity ra-dahmen"],"chem":["Chemistry and biochemistry","ca-chem ra-han ra-gennis ra-huawang ra-statt"],"bio":["Biology","ra-tremble ra-zhao ra-han ra-berenbaum ra-stone ra-roach ra-gennis ra-leakey ra-dolezal ra-odwyer ra-cropsci ra-antonson ra-gritton ra-zivgal"],"neuro":["Neuroscience","ra-vlasov ra-gritton ra-connect ra-federmeier ra-fabiani ra-antonson ra-zhao ra-hernandez ra-pindus ra-mertes"],"ag":["Agriculture, crops and animals","job-ansc ra-guan ra-awes ra-antonson ra-cropsci ra-leakey ra-dolezal ra-gritton ra-zivgal"],"food":["Food science and nutrition","ra-banerjee ra-hongchen ra-macias ra-ozturk ra-stasiewicz ra-torrico ra-turasan ra-ycwang"],"health":["Health, kinesiology and speech","ra-mertes ra-flaherty ra-fogerty ra-rice ra-hernandez ra-tassitano ra-pindus ra-ubi ra-hsiao ra-fish ra-cuthbertson"],"psych":["Psychology","ra-federmeier ra-fabiani ra-csb ra-lalab ra-connect ra-christianson ra-chin ra-scd"],"hdfs":["Human development and family studies","ra-tu ra-martinez ra-fish ra-cuthbertson ra-ogolsky ra-kanter ra-frc"],"edu":["Education and social work","ra-christianson ra-tree ra-socw hri-odyssey ra-scd"],"pol":["Political science and labor","ra-ps292 ra-cji"],"bus":["Business and advertising","ra-gbrl ra-adv ra-dsrs disruption-lab"],"art":["Art and design","kam-curatorial ra-scd"],"hum":["Humanities","ta-lls100 ta-lls279 hri-prize hri-gateway hri-odyssey ra-hrilab ra-sourcelab iujh ra-medieval kam-curatorial ra-scd"]},mOf={};Object.entries(MAJ).forEach(([k,v])=>v[1].split(' ').forEach(i=>(mOf[i]??=[]).push(k)));
@@ -922,11 +945,11 @@ const lab=o=>o.id.startsWith('ra-')&&/\d/.test(o.yr);
 const NOMAIL=new Set('ra-tassitano ra-pindus ra-ubi ra-rice ra-gbrl ra-iml ra-ps292 ra-lalab ra-abclab ra-antonson ra-tree ra-cropsci ra-connect ra-hsiao ra-bates ra-fish ra-chin ra-hanzhao ra-rosu ra-saif ra-fabiani ra-vieira ra-csb ra-shenlong ra-dolezal'.split(' '));
 /* campus programs that also show on the UIUC labs page, after the labs, so that their majors find something */
 const XL=new Set('hri-prize hri-gateway hri-odyssey iujh kam-curatorial disruption-lab'.split(' '));
-function tlist(){const tf=O.filter(o=>LV&&TF==='lab'&&XL.has(o.id)||o.kind==='tara'&&(!TF||TF==='u'&&/\d/.test(o.yr)||TF==='g'&&o.yr.includes('g')||TF==='ta'&&o.ta||TF==='lab'&&lab(o)||TF==='new'&&lab(o)&&o.new||TF==='ra'&&!o.ta)),inC=o=>!TC||cOf[o.id]===TC,inM=o=>!TM||!!mOf[o.id]?.includes(TM),L=tf.filter(o=>inC(o)&&inM(o)).sort((a,b)=>XL.has(a.id)-XL.has(b.id)||urg(b)-urg(a)||b.ta-a.ta||rank(a)-rank(b));
+function tlist(){const tf=O.filter(o=>LV&&TF==='lab'&&XL.has(o.id)||o.kind==='tara'&&(!TF||TF==='u'&&/\d/.test(o.yr)||TF==='g'&&o.yr.includes('g')||TF==='ta'&&o.ta||TF==='lab'&&lab(o)||TF==='new'&&lab(o)&&o.new||TF==='ra'&&!o.ta)),inC=o=>!TC||cOf[o.id]===TC,inM=o=>!TM||!!mOf[o.id]?.includes(TM),L=tf.filter(o=>inC(o)&&inM(o)).sort((a,b)=>XL.has(a.id)-XL.has(b.id)||tier(b)-tier(a)||urg(b)-urg(a)||b.ta-a.ta||rank(a)-rank(b));
 const cs=tf.filter(inM),ms=tf.filter(inC),opt=(M,all,x,f,now)=>`<option value="">${all} (${x.length})</option>`+Object.entries(M).map(([k,v])=>[k,v[0],x.filter(o=>f(o,k)).length]).filter(r=>r[2]||r[0]===now).map(r=>`<option value="${r[0]}">${r[1]} (${r[2]})</option>`).join('');
 $('tc').innerHTML=opt(COL,'All colleges',cs,(o,k)=>cOf[o.id]===k,TC);$('tm').innerHTML=opt(MAJ,'All majors',ms,(o,k)=>!!mOf[o.id]?.includes(k),TM);$('tm').value=TM;
 $('tc').value=TC;
-$('tmore').hidden=L.length<=TN;$('tn').textContent=L.length===1?'1 listing':L.length+' listings';
+$('tby').hidden=!hasP();$('tmore').hidden=L.length<=TN;$('tn').textContent=L.length===1?'1 listing':L.length+' listings';
 $('tlist').innerHTML=L.slice(0,TN).map(row).join('')||'<p style="padding:20px 0">Nothing listed here. Try another filter, or write to a professor whose work interests you.</p>';
 document.querySelectorAll('#tq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===TF))}
 /* with a year chosen, programs that state no year say so */
@@ -941,22 +964,24 @@ const fit=o=>{const f=[];if(F.year)f.push(nyr(o)?'Takes undergraduates':YN[F.yea
 /* never suggested first: limited to a group the filters do not ask about, or open only in the first week of term. MUSE is for engineering students */
 const NOPICK=new Set(['entry-point-program-students-disabilities','ursa','summer-program-undergraduate-researchers-spur-carnegie-mellon-university']);
 /* up to five research entries that fit the chosen year, field and status. At most two are labs unless there is nothing else */
-function picks(r){if(!(F.year||F.area||F.intl)||F.q||F.date||F.pre||F.kind==='job')return[];
+function picks(r){if(!(F.year||F.area||F.intl||byP())||F.q||F.date||F.pre||F.kind==='job')return[];if(byP())return best(r,5);
 const c=r.filter(o=>o.kind!=='job'&&!NOPICK.has(o.id)&&(o.id!=='muse'||F.area==='c')&&!o.ev&&!o.exp&&!o.opens&&(!o.ta||F.year==='g')&&(!F.year||o.yr.includes(F.year))&&(!F.intl||o.vis==='camp'||o.vis==='yes'&&o.ck[0]==='o'||o.vis==='cond')&&(o.date?left(o.date)>=14&&left(o.date)<=SEASON:o.open)).sort((a,b)=>b.new-a.new||rank(a)-rank(b));
 /* with the international box ticked, programs with visa conditions only fill the places left over */
 const a=[],b=[],d=[];let t=0;c.forEach(o=>F.intl&&o.vis==='cond'?d.push(o):o.kind==='tara'&&++t>2?b.push(o):a.push(o));const z=[...a,...b,...d];return z.slice(0,5)}
-let SC=false;
-function list(){terms=parse(F.q);let n=terms.length,r=O.filter(o=>match(o,n));while(!r.length&&n>1){n--;r=O.filter(o=>match(o,n))}const W=n<terms.length?terms.map(g=>1/(1+O.filter(o=>hit(o,g)).length)):0,sc=o=>W?terms.reduce((t,g,i)=>t+(hit(o,g)?W[i]:0),0):0;r=r.map(o=>[o,sc(o)]).sort((a,b)=>b[1]-a[1]||rank(a[0])-rank(b[0])).map(x=>x[0]);
+let SC=false;const TW0=$('top').querySelector('.why').textContent;
+function list(){terms=parse(F.q);let n=terms.length,r=O.filter(o=>match(o,n));while(!r.length&&n>1){n--;r=O.filter(o=>match(o,n))}const W=n<terms.length?terms.map(g=>1/(1+O.filter(o=>hit(o,g)).length)):0,sc=o=>W?terms.reduce((t,g,i)=>t+(hit(o,g)?W[i]:0),0):0;r=r.map(o=>[o,sc(o)]).sort((a,b)=>b[1]-a[1]||(DL?0:tier(b[0])-tier(a[0]))||rank(a[0])-rank(b[0])).map(x=>x[0]);
 const gone=o=>o.date&&left(o.date)<0&&!o.opens&&F.pre!=='saved'&&!F.date,cl=r.filter(gone),lv=r.filter(o=>!gone(o)),hide=!SC&&lv.length&&cl.length;if(hide)r=lv;$('closed').hidden=!hide;$('closed').dataset.n=cl.length;$('closed').textContent=`Show closed programs (${cl.length})`;
 const T5=picks(r),r0=r;$('nofit').hidden=!!T5.length||!r.length||!(F.year||F.area)||!!F.q||!!F.date||!!F.pre||F.kind==='job';
 $('count').textContent=n<terms.length&&r.length?`Nothing matches every word. Close results: ${r.length}`:(r.length===1?'1 result':r.length+' results');
-$('top').hidden=!T5.length;$('top').firstChild.textContent=T5.length===1?'Start with this one':'Start with these '+T5.length;$('tops').innerHTML=T5.map(o=>row(o).replace('<p class="nt">',()=>fit(o)+'<p class="nt">')).join('');r=r.filter(o=>!T5.includes(o));$('rest').hidden=!r.length;
+$('top').hidden=!T5.length;$('top').firstChild.textContent=T5.length===1?'Start with this one':'Start with these '+T5.length;$('top').querySelector('.why').textContent=byP()?'Each fits your profile, and is open now or closes at least two weeks from today. Check any conditions shown.':TW0;$('tops').innerHTML=T5.map(o=>hasP()?row(o):row(o).replace('<p class="nt">',()=>fit(o)+'<p class="nt">')).join('');
+$('by').hidden=!hasP()||!r0.length;$('by').firstChild.textContent=DL?'Sorted by deadline.':'Best matches for your profile come first.';$('by').children[1].textContent=DL?'Sort by my profile':'Sort by deadline';
+const HM=hasP()?best(O,5):[];$('recy').hidden=!hasP();$('recq').hidden=hasP()||WAIT;$('pgo').hidden=!hasP();$('recn').hidden=!!HM.length;$('recs').innerHTML=HM.map(row).join('');r=r.filter(o=>!T5.includes(o));$('rest').hidden=!r.length;
 $('list').innerHTML=r.slice(0,F.n).map(row).join('')||(r0.length?'':'<p class="empty">Nothing matches. Try another word or clear the filters.</p>');
-const soon=k=>O.filter(o=>o.kind===k&&!o.ev&&!o.opens&&(o.date?left(o.date)>=0&&left(o.date)<=60:o.open)).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
+const soon=k=>O.filter(o=>o.kind===k&&!o.ev&&!o.opens&&(o.date?left(o.date)>=0&&left(o.date)<=60:o.open)&&!HM.includes(o)).sort((a,b)=>tier(b)-tier(a)||(a.date||'9')<(b.date||'9')?-1:1);
 $('open').innerHTML=soon('campus').slice(0,4).map(row).join('');$('away').innerHTML=soon('summer').filter(o=>o.date).slice(0,4).map(row).join('');
 ['open','away'].forEach(i=>$(i).closest('section').hidden=!$(i).firstChild);
 $('jobs').innerHTML=[...soon('job').slice(0,2),...O.filter(o=>o.kind==='job'&&o.ev&&o.date&&left(o.date)>=0).sort((a,b)=>a.date<b.date?-1:1).slice(0,1)].map(o=>`<li><a target="_blank" rel="noopener" href="${o.url}">${esc(o.name)}</a><span>${esc(o.host)}</span><b>${o.date?md(o.date):o.when}</b></li>`).join('');
-{let l=O.filter(o=>lab(o)&&o.open&&(!o.date||urg(o)));$('lh').textContent='UIUC labs taking undergraduates';if(l.length<3)$('lh').textContent='UIUC labs to ask about',l=O.filter(o=>lab(o)&&!o.date&&!/^Closed/.test(o.when));l=l.sort((a,b)=>urg(b)-urg(a)||(a.date||'9').localeCompare(b.date||'9')||b.new-a.new);const seen=new Set(),first=l.filter(o=>urg(o)?seen.add(cOf[o.id]):!seen.has(cOf[o.id])&&seen.add(cOf[o.id]));$('labs').innerHTML=[...first,...l.filter(o=>!first.includes(o))].slice(0,6).map(row).join('')}
+{let l=O.filter(o=>lab(o)&&o.open&&(!o.date||urg(o)));$('lh').textContent='UIUC labs taking undergraduates';if(l.length<3)$('lh').textContent='UIUC labs to ask about',l=O.filter(o=>lab(o)&&!o.date&&!/^Closed/.test(o.when));if(hasP()){const m=O.filter(o=>lab(o)&&tier(o)>0&&!HM.includes(o));if(m.length){l=m.sort((a,b)=>b.open-a.open);if(!m[0].open)$('lh').textContent='UIUC labs to ask about'}}l=l.filter(o=>!HM.includes(o)).sort((a,b)=>tier(b)-tier(a)||urg(b)-urg(a)||(a.date||'9').localeCompare(b.date||'9')||b.new-a.new);const seen=new Set(),first=hasP()?[]:l.filter(o=>urg(o)?seen.add(cOf[o.id]):!seen.has(cOf[o.id])&&seen.add(cOf[o.id]));$('labs').innerHTML=[...first,...l.filter(o=>!first.includes(o))].slice(0,6).map(row).join('')}
 tlist();
 $('chips').innerHTML=F.date?`<button data-c="date" aria-label="Remove the ${md(F.date)} filter">Due ${md(F.date)} \u00d7</button>`:'';
 $('more').hidden=r.length<=F.n;$('ft').classList.toggle('set',!!(F.kind||F.area||F.year||F.intl||F.paid));
@@ -970,6 +995,10 @@ $('quick').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.p?{
 const syncF=()=>{$('q').value=F.q;$('kind').value=F.kind;$('area').value=F.area;$('intl').checked=F.intl;$('paid').checked=F.paid;$('year').value=F.year};
 $('corn').onclick=e=>{const b=e.target.closest('button');if(!b)return;set({...F0,date:b.dataset.d});syncF();location.hash=pack()};
 $('ha').innerHTML=$('area').innerHTML;
+$('by').children[1].onclick=()=>{DL=!DL;F.n=15;list()};
+/* the profile fills in the home form, unless the visitor already chose something there */
+let HP={y:'',i:false};const heroP=()=>{if($('hy').value===HP.y)$('hy').value=HP.y=P.year||'';if($('hi').checked===HP.i)$('hi').checked=HP.i=P.intl==='y'};
+document.addEventListener('profile',()=>{DL=false;MC={};MK='';heroP();list()});
 $('fit').onsubmit=e=>{e.preventDefault();set({...F0,year:$('hy').value,area:$('ha').value,intl:$('hi').checked});syncF();location.hash=pack()};
 $('reset').onclick=()=>{set({...F0});syncF()};
 /* a view as a link: letters, digits and hyphens only */
@@ -1182,6 +1211,28 @@ const TK={D:'((?:'+MO.join('|')+') \\d+(?:, \\d{4})?)',N:'(1 day|\\d+ days)','#'
 ["Your login has expired. Log in again.","登录已过期，请重新登录。","登入已過期，請重新登入。","로그인이 만료되었습니다. 다시 로그인하세요.","Tu sesión ha caducado. Inicia sesión de nuevo."],
 ["Some changes have not reached your account yet. Log out again to discard them.","有些更改还没有保存到你的账户。再点一次退出登录就会放弃这些更改。","有些變更還沒有儲存到你的帳戶。再按一次退出登入就會放棄這些變更。","일부 변경 내용이 아직 계정에 저장되지 않았습니다. 다시 로그아웃하면 변경 내용이 사라집니다.","Algunos cambios aún no están en tu cuenta. Cierra sesión otra vez para descartarlos."],
 ["Everything you save. Passed deadlines and rejections move to the bottom.","你保存的内容都在这里。已过截止日期的和被拒绝的会移到最下面。","你儲存的內容都在這裡。已過截止日期的和被拒絕的會移到最下面。","저장한 항목이 모두 여기에 있습니다. 마감이 지났거나 불합격한 항목은 맨 아래로 이동합니다.","Todo lo que guardas. Los plazos vencidos y los rechazos pasan al final."]].forEach(w=>{if(!LX.k.includes(w[0]))['k','zh','tw','ko','es'].forEach((l,i)=>LX[l].push(w[i]))});
+/* profile matching */
+[["Recommended for you", "为你推荐", "為你推薦", "회원님을 위한 추천", "Recomendado para ti"],
+["Matched to your profile. Check each program's own rules before you apply.", "根据你的个人资料挑选。申请前请查看项目自己的要求。", "根據你的個人資料挑選。申請前請查看項目自己的要求。", "프로필에 맞춰 골랐습니다. 지원하기 전에 각 프로그램의 조건을 확인하세요.", "Elegidos según tu perfil. Consulta las reglas de cada programa antes de postularte."],
+["See your matches", "查看适合你的项目", "查看適合你的項目", "나에게 맞는 항목 보기", "Ver lo que encaja contigo"],
+["Edit profile", "修改资料", "修改資料", "프로필 수정", "Editar perfil"],
+["Nothing open right now is a close match. More programs open in January and February.", "现在开放的项目里没有很合适的。一月和二月会有更多项目开放。", "現在開放的項目裡沒有很合適的。一月和二月會有更多項目開放。", "지금 열려 있는 것 중에는 잘 맞는 항목이 없습니다. 1월과 2월에 더 많은 프로그램이 열립니다.", "Ahora no hay nada abierto que encaje bien. En enero y febrero abren más programas."],
+["See everything, best matches first", "查看全部，最合适的排在前面", "查看全部，最合適的排在前面", "잘 맞는 순서로 모두 보기", "Ver todo, con lo más afín primero"],
+["See research that fits you first", "先看适合你的科研", "先看適合你的研究", "나에게 맞는 연구부터 보기", "Ve primero la investigación que encaja contigo"],
+["Add your major, year and GPA, and the closest matches move to the top.", "填写专业、年级和 GPA，最合适的项目会排到最前面。", "填寫專業、年級和 GPA，最合適的項目會排到最前面。", "전공, 학년, GPA를 입력하면 가장 잘 맞는 항목이 맨 위로 올라옵니다.", "Añade tu carrera, año y GPA, y lo más afín subirá al principio."],
+["Fill in your profile", "填写个人资料", "填寫個人資料", "프로필 작성", "Completar tu perfil"],
+["Best matches for your profile come first.", "最符合你资料的排在前面。", "最符合你資料的排在前面。", "프로필에 잘 맞는 항목이 먼저 나옵니다.", "Lo más afín a tu perfil aparece primero."],
+["Sorted by deadline.", "按截止日期排序。", "按截止日期排序。", "마감일순으로 정렬했습니다.", "Ordenado por fecha límite."],
+["Sort by deadline", "改为按截止日期排序", "改為按截止日期排序", "마감일순으로 보기", "Ordenar por fecha límite"],
+["Sort by my profile", "改为按我的资料排序", "改為按我的資料排序", "내 프로필순으로 보기", "Ordenar según mi perfil"],
+["Each fits your profile, and is open now or closes at least two weeks from today. Check any conditions shown.", "这些都符合你的资料，而且现在开放，或者离截止至少还有两周。请留意列出的条件。", "這些都符合你的資料，而且現在開放，或者離截止至少還有兩週。請留意列出的條件。", "모두 프로필에 맞고, 지금 열려 있거나 마감까지 2주 이상 남았습니다. 표시된 조건을 확인하세요.", "Todos encajan con tu perfil y están abiertos o cierran dentro de dos semanas o más. Revisa las condiciones indicadas."],
+["Matches your major", "符合你的专业", "符合你的專業", "전공과 일치", "Coincide con tu carrera"],
+["Open to any major", "不限专业", "不限專業", "전공 무관", "Abierto a cualquier carrera"],
+["Related to your major", "和你的专业相关", "和你的專業相關", "전공과 관련 있음", "Relacionado con tu carrera"],
+["Matches your interests", "符合你的兴趣", "符合你的興趣", "관심 분야와 일치", "Coincide con tus intereses"],
+["Not open to your year", "不收你这个年级", "不收你這個年級", "해당 학년은 지원 불가", "No admite tu año"],
+["Not open to international students", "不收国际学生", "不收國際學生", "유학생 지원 불가", "No admite estudiantes internacionales"]].forEach(w=>{if(!LX.k.includes(w[0]))['k','zh','tw','ko','es'].forEach((l,i)=>LX[l].push(w[i]))});
+LX.p.unshift(...[["Asks for a {X} GPA, above yours", "要求 GPA {0}，高于你的 GPA", "要求 GPA {0}，高於你的 GPA", "요구 GPA {0}, 내 GPA보다 높음", "Pide un GPA de {0}, superior al tuyo"], ["Your GPA meets the {X} it asks for", "你的 GPA 达到要求的 {0}", "你的 GPA 達到要求的 {0}", "요구 GPA {0} 충족", "Tu GPA cumple el {0} que pide"]]);
 const PT=LX.p.map(p=>{const ty=[];return{re:new RegExp('^'+p[0].replace(/\{(.)\}|[.*+?^${}()|[\]\\]/g,(m,t)=>t?(ty.push(t),TK[t]):'\\'+m)+'$'),ty,o:{zh:p[1],tw:p[2],ko:p[3],es:p[4]}}});
 const dt=s=>{const[,m,d,y]=s.match(/(\w+) (\d+)(?:, (\d+))?/),k=MO.indexOf(m)+1;return L==='es'?`${d} ${ME[k-1]}${y?' '+y:''}`:L==='ko'?`${y?y+'년 ':''}${k}월 ${d}일`:`${y?y+'年':''}${k}月${d}日`};
 const dn=s=>{const n=parseInt(s);return L==='es'?n+(n===1?' día':' días'):L==='ko'?n+'일':n+' 天'};
@@ -1211,7 +1262,7 @@ const QW=Object.entries(LX.q).flatMap(([en,w])=>w.split(' ').map(x=>[x,en])).sor
 function toEn(q){let t=q.toLowerCase();QW.forEach(([w,en])=>{if(/[^\x00-\x7f]/.test(w)&&!/[\u00c0-\u024f]/.test(w))t=t.replaceAll(w,' '+en+' ')});return t.split(/\s+/).map(w=>L==='es'&&norm(w).trim()&&QW.find(x=>norm(x[0])===norm(w))?.[1]||w).join(' ')}
 const cjk=q=>(q.match(/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g)||[]).map(w=>({cj:w}));
 
-const boot=d=>{if(!d?.m)try{const m=JSON.parse(sessionStorage.getItem('fr-mail'));if(Array.isArray(m)&&PU[m.at(-1)])d={...d,m}}catch{}if(d?.F){Object.assign(F,d.F);syncF()}d?.m?.forEach((v,i)=>{if(ms[i]&&v!=null)ms[i].value=v});d?.a?.forEach((v,i)=>$(['an','ad','al'][i]).value=v);YU=!!$('m3').value;TU=$('m9').value;try{const a=JSON.parse(sessionStorage.getItem('fr-lab'));if(a)({ML='',AD=false,YU=false,TU='',TL=''}=a)}catch{}if(!$('mp').value)$('mp').value='join';pur(d?.m?.[10]);list();route(!!d?.F);track(1);let l0='en';try{l0=localStorage.getItem('uiuc-opps-lang')||'en'}catch{}lang(l0==='tw'?'zh':l0);connect()};
+const boot=d=>{if(!d?.m)try{const m=JSON.parse(sessionStorage.getItem('fr-mail'));if(Array.isArray(m)&&PU[m.at(-1)])d={...d,m}}catch{}if(d?.F){Object.assign(F,d.F);syncF()}d?.m?.forEach((v,i)=>{if(ms[i]&&v!=null)ms[i].value=v});d?.a?.forEach((v,i)=>$(['an','ad','al'][i]).value=v);YU=!!$('m3').value;TU=$('m9').value;try{const a=JSON.parse(sessionStorage.getItem('fr-lab'));if(a)({ML='',AD=false,YU=false,TU='',TL=''}=a)}catch{}if(!$('mp').value)$('mp').value='join';pur(d?.m?.[10]);heroP();list();route(!!d?.F);track(1);let l0='en';try{l0=localStorage.getItem('uiuc-opps-lang')||'en'}catch{}lang(l0==='tw'?'zh':l0);connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({F,m:ms.map(e=>e.value),a:['an','ad','al'].map(i=>$(i).value)}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
