@@ -166,6 +166,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div class="chips" id="chips"></div>
 <div class="bar"><strong id="count" aria-live="polite"></strong><span class="rowb"><button id="share">Copy link to this view</button><button id="reset">Clear filters</button></span></div>
 <p id="nofit" hidden><span>No open research here states that it fits all your choices.</span> <a href="#tara--labs">See every lab</a> <a href="#mail">You can start by writing to a professor.</a></p>
+<p id="kn" hidden style="margin-top:12px">Nothing open right now fits the types you chose in your profile.</p>
 <p id="by" class="by" hidden><span></span><button type="button"></button><a href="#profile">Edit profile</a></p>
 <section id="top" hidden><h2></h2><p class="why">Each fits your choices, and is open now or closes at least two weeks from today. Ones that ask for no experience come first. Check any conditions shown.</p><div id="tops"></div></section>
 <h2 id="rest" hidden>All other results</h2>
@@ -283,7 +284,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <label for="m1" data-k="n"><span>Your name</span><input id="m1" placeholder="Alex Chen"></label>
 <label for="m2" data-k="p"><span>Professor's last name</span><input id="m2" placeholder="Smith"></label>
 <label for="m3" data-k="y"><span>Year</span><select id="m3"><option value="">Choose your year</option><option>first-year student</option><option>sophomore</option><option>junior</option><option>senior</option><option>master's student</option><option>PhD student</option></select></label>
-<label for="m4" data-k="m"><span>Major or program</span><input id="m4" placeholder="Statistics"></label>
+<label for="m4" data-k="m"><span>Major or program</span><input id="m4" placeholder="Statistics"><small id="m4h" class="meta" style="font-weight:400" hidden>From your profile. Check that it is your exact major.</small></label>
 <label class="wide" for="m13" data-k="x"><span></span><input id="m13"></label>
 <label class="wide" for="m14" data-k="d"><span></span><input id="m14"></label>
 <label for="m11" data-k="c"><span>Course</span><input id="m11" placeholder="STAT 410"></label>
@@ -347,6 +348,7 @@ dialog form{display:grid;gap:14px}.rowb{display:flex;gap:10px;flex-wrap:wrap}
 <div class="band body">
 <form id="pf" novalidate>
 <label for="pmaj">Major<select id="pmaj"></select></label>
+<label for="pmn">Exact major, used in your emails<input id="pmn" maxlength="60" autocomplete="off" list="pmnl"><datalist id="pmnl"></datalist></label>
 <label for="pmaj2">Second major or minor<select id="pmaj2"></select></label>
 <label for="pyr">Your year now<select id="pyr"><option value="">Choose if you like</option><option value="1">First year</option><option value="2">Sophomore</option><option value="3">Junior</option><option value="4">Senior</option><option value="g">Graduate student</option></select></label>
 <label for="pgpa">GPA, out of 4.0<input id="pgpa" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="3.50"></label>
@@ -874,13 +876,19 @@ const V=[...document.querySelectorAll('[data-v]')];
    YU and TU: the year and term the visitor chose. Without a choice they come from the finder and from the lab, or stay blank and count as unfilled */
 /* TL: the lab whose own term the visitor changed */
 var AD=false,ML='',YU=false,TU='',TL='';
+/* MA: the major that came from the profile, replaced only while the visitor has not changed it. VU: the visitor chose a version.
+   Someone new to research gets the beginner version, unless they chose another or have already written about a project */
+var MA='',VU=false;
+const beg=()=>P.exp==='n'&&!VU&&!$('m10').value.trim();
+function mailP(){const m=P.mname||mdef(P.major);if($('m4').value===MA)$('m4').value=MA=m;
+if($('mp').value==='join'){if(beg()&&$('m0').value!=='d')pur('');else if(AD&&$('m0').value==='d'&&P.exp!=='n'&&!by[ML]?.new){AD=false;pur('a')}}}
 const YD=()=>({1:'first-year student',2:'sophomore',3:'junior',4:'senior'})[F.year||$('hy').value]||'';
-function fill(){const g=ver()[2].y?.[1]==='PhD student',m=by[ML]&&TL!==ML&&/^For (spring|summer|fall) (\d{4})$/i.exec(by[ML].when),t=m?m[1][0].toUpperCase()+m[1].slice(1)+' '+m[2]:TU;
+function fill(){mailP();const g=ver()[2].y?.[1]==='PhD student',m=by[ML]&&TL!==ML&&/^For (spring|summer|fall) (\d{4})$/i.exec(by[ML].when),t=m?m[1][0].toUpperCase()+m[1].slice(1)+' '+m[2]:TU;
 if(!YU&&!ver()[2].y)$('m3').value=YD();else if(!g&&!$('m3').value)$('m3').value=YD();
 if(!ver()[2].t)$('m9').value=[...$('m9').options].some(o=>o.value===t)?t:'';about()}
 function about(){const o=by[ML];$('ml').hidden=!o||$('m2').value.trim()!==o.name.split(' ').pop()||$('mp').value!=='join';if($('ml').hidden)return;$('ml').querySelector('.mn').textContent=o.name;$('ml').querySelector('.mt2').textContent=o.note;$('ml').querySelector('a').href=o.url}
 /* NB: came through the first-research page, so professor links open the version for beginners. PN: whose paper is in the draft */
-var NB=false,PN='';$('m0').addEventListener('input',()=>{AD=false;if($('m0').value!=='d')NB=false});$('m3').addEventListener('input',()=>YU=!!$('m3').value);$('m9').addEventListener('input',()=>{TU=$('m9').value;TL=ML});['m5','m6'].forEach(i=>$(i).addEventListener('input',()=>PN=$('m2').value));
+var NB=false,PN='';$('m0').addEventListener('input',()=>{AD=false;VU=true;if($('m0').value!=='d')NB=false});$('m3').addEventListener('input',()=>YU=!!$('m3').value);$('m9').addEventListener('input',()=>{TU=$('m9').value;TL=ML});['m5','m6'].forEach(i=>$(i).addEventListener('input',()=>PN=$('m2').value));
 function route(keep){if(location.hash==='#start')NB=true;let h=location.hash.slice(1);if(h==='mail'){fill();mail()}if(h.startsWith('find--')){if(keep!==true)unpack(h);h='find'}if(h.startsWith('mail--')){const[,k,i]=h.split('--');if(keep!==true&&PU[k]){const was=$('mp').value;$('mp').value=k;const nl=k==='join'&&!!by[i]&&lab(by[i])&&by[i].new,nw=NB||was==='join'&&$('m0').value==='d'&&!AD;AD=nl&&!nw;pur(/^[a-d]$/.test(i)?i:k==='join'&&(nw||nl)?'d':'');if(PN&&PN!==$('m2').value)$('m5').value=$('m6').value=PN='';if(by[i]){const n=by[i].name.split(' ').pop();if($('m2').value!==n)$('m5').value=$('m6').value='';$('m2').value=n}ML=by[i]?i:'';fill();mail()}h='mail';if(keep!==true)try{history.replaceState(history.state,'','#mail')}catch{}}
 if(location.hash==='#find'&&keep!==true)try{history.replaceState(history.state,'','#'+pack())}catch{}
 if(h==='tara'&&LV){labv(false);if(keep!==true)TF=TC=TM='';tlist()}if(h==='tara--labs'){if(!LV||keep!==true){TF='lab';TC=TM='';TN=20}labv(true);tlist();h='tara'}let Y=0;if(h==='tara'&&keep!==true&&history.state?.tl){[TF,TC,TM,TN,Y]=history.state.tl;tlist()}const v=V.some(e=>e.dataset.v===h)?h:'home';V.forEach(e=>e.hidden=e.dataset.v!==v);
@@ -945,12 +953,13 @@ const adr=u=>"";
 let WAIT=false;try{WAIT=!!localStorage.getItem('fr-session')}catch{}/* logged in: give the account a moment to answer before asking for a profile */
 if(WAIT)setTimeout(()=>{WAIT=false;$('recq').hidden=hasP()},4000);
 let DL=false,MC={},MK='';const hasP=()=>typeof FRM!=='undefined'&&FRM.filled(P),byP=()=>hasP()&&!DL;
-const pf=()=>({...P,year:F.year||P.year||'',intl:F.intl?'y':P.intl||''});
-const fitP=o=>{const p=pf(),k=p.year+p.intl;if(k!==MK){MC={};MK=k}return MC[o.id]??=FRM.of(o,p,{labMajors:mOf[o.id],wants:XW.has(o.id),days:o.date?left(o.date):null})};
+/* PH: set while the home page is drawn, which goes by the profile alone */
+let PH=null;const pf=()=>PH||{...P,year:F.year||P.year||'',intl:F.intl?'y':P.intl||'',kinds:F.kind?[F.kind]:P.kinds||[]};
+const fitP=o=>{const p=pf(),k=p.year+p.intl+p.kinds;if(k!==MK){MC={};MK=k}return MC[o.id]??=FRM.of(o,p,{labMajors:mOf[o.id],wants:XW.has(o.id),days:o.date?left(o.date):null})};
 /* closed or passed entries keep to the end, however well they match */
 const tier=o=>hasP()?fitP(o).tier-((o.date?left(o.date)<0:/^(Closed|Last closed|Not )/.test(o.when))?10:0):0;
-const whyP=o=>{if(!hasP()||o.ev)return'';const m=fitP(o),w=m.why.filter(x=>!(lab(o)&&x==='No experience needed'));return w.length?`<p class="fit${m.no||m.low?' off':''}">${w.map(x=>`<span>${x}</span>`).join(' \u00b7 ')}</p>`:''};
-const best=(r,n)=>FRM.top(r.filter(o=>!NOPICK.has(o.id)&&!o.ev&&!o.exp&&!o.opens&&(o.date?left(o.date)>=14&&left(o.date)<=SEASON:o.open)).map(o=>[o,fitP(o)]),pf(),n);
+const whyP=o=>{if(!hasP())return'';const m=fitP(o),w=m.why.filter(x=>!(lab(o)&&x==='No experience needed'));return w.length?`<p class="fit${m.no||m.low?' off':''}">${w.map(x=>`<span>${x}</span>`).join(' \u00b7 ')}</p>`:''};
+const best=(r,n)=>FRM.top(r.filter(o=>!NOPICK.has(o.id)&&(!o.ev||pf().kinds.includes('job'))&&!o.exp&&!o.opens&&(o.date?left(o.date)>=14&&left(o.date)<=SEASON:o.open)).map(o=>[o,fitP(o)]),pf(),n);
 const row=o=>`<article class="op">${whenH(o)}<div><h3>${esc(o.name)}</h3><div class="meta"><span>${esc(o.host)}</span>${o.pay?`<span class="pay">${esc(o.pay)}</span>`:''}</div><div class="meta"><span class="el ${o.vis}${o.ck&&o.ck[0]==='o'?' ok':''}">${vl(o)}</span>${o.ck?`<span>${'from '+ckT(o.ck).replace(', ',', checked ')}</span>`:'<span>Not yet checked on the official site</span>'}${raw(o)?'<span>Deadline not yet checked on the official site</span>':''}${noY(o)||nyr(o)?'<span>Year not stated</span>':''}</div>${xp(o)}${whyP(o)}<p class="nt">${esc(o.note)}</p>${adr(o.url)}<div class="sub"><button class="mo" aria-expanded="false">Details</button>${lab(o)&&/^(Prof|Dr)\./.test(o.name)&&!NOMAIL.has(o.id)&&o.when!=='Closed for now'?`<a class="dm" href="#mail--join--${o.id}">${/^Dr/.test(o.name)?'Draft an email to this lab':'Draft an email to this professor'}</a>`:''}${o.our&&o.direct?`<a target="_blank" rel="noopener" href="${o.our}">Source: OUR database</a>`:''}${o.date&&left(o.date)>=0?`<a target="_blank" rel="noopener" href="${gcal(o)}">Add to Google Calendar</a>`:''}${REPORT_TO.startsWith('https://')?`<a class="rl" target="_blank" rel="noopener" href="${esc(FILL+encodeURIComponent(o.name))}">Report an error</a>`:`<button data-r="${o.id}">Report an error</button>`}</div></div><div class="acts"><a target="_blank" rel="noopener" class="btn main" href="${o.url}">${o.direct?'Official site':'OUR listing'}</a><button class="save" data-s="${o.id}" aria-pressed="${!!T[o.id]}" aria-label="${T[o.id]?'Saved:':'Save'} ${esc(o.name)}">${T[o.id]?'Saved':'Save'}</button></div></article>`;
 const COL={"eng":["Grainger College of Engineering","ca-cs la-phys ra-rosu ra-gangwang ra-shenlong ra-huawang ra-vlasov ra-stinville ra-yuanweili ra-yu ra-hsiao ra-bayram ra-kumar ra-mitra ra-rosenbaum ra-rakheja ra-dallesasse ra-bernhard ra-godfrey ra-saif ra-ubi ra-dobrucki ra-krogstad ra-dahmen ra-hanzhao ra-bates ra-ceereu ra-statt ra-charpagne ra-abclab ra-yangzhao"],"las":["Liberal Arts and Sciences","ta-lls100 ta-lls279 ca-stat ca-math ca-chem ra-tremble ra-zhao ra-han ra-federmeier ra-fabiani ra-berenbaum ra-vieira ra-roach ra-csb ra-gennis ra-iml ra-ps292 ra-lalab ra-leakey ra-dolezal ra-odwyer ra-hrilab ra-sourcelab iujh ra-medieval"],"aces":["Agricultural, Consumer and Environmental Sciences","ra-tu ra-martinez ra-fish ra-cuthbertson ra-ogolsky ra-kanter ra-banerjee ra-hongchen ra-macias ra-ozturk ra-stasiewicz ra-torrico ra-turasan ra-ycwang job-ansc ra-guan ra-awes ra-antonson ra-frc ra-cropsci"],"ahs":["Applied Health Sciences","ra-mertes ra-rice ra-hernandez ra-tassitano ra-pindus ra-flaherty ra-fogerty"],"edu":["Education","ra-christianson ra-tree"],"bus":["Gies College of Business","ra-gbrl ra-dsrs disruption-lab"],"is":["Information Sciences","ra-chin"],"ler":["Labor and Employment Relations","ra-cji"],"media":["Media","ra-adv"],"sw":["Social Work","ra-socw"],"vet":["Veterinary Medicine","ra-gritton ra-zivgal"],"x":["Campus research institutes","ra-gravity ra-stone ra-connect"],"cross":["Campus-wide","hri-prize hri-gateway hri-odyssey ra-scd"],"faa":["Fine and Applied Arts","kam-curatorial"]},cOf={};Object.entries(COL).forEach(([k,v])=>v[1].split(' ').forEach(i=>cOf[i]=k));
 /* majors each listing suits. A listing can appear under several; add new ids here and in COL */
@@ -981,20 +990,20 @@ const xp=o=>lab(o)?`<div class="meta ex"><span>${XN.has(o.id)?'No experience nee
 const YN={1:'Open to first-year students',2:'Open to sophomores',3:'Open to juniors',4:'Open to seniors',g:'Open to graduate students'};
 const fit=o=>{const f=[];if(F.year)f.push(nyr(o)?'Takes undergraduates':YN[F.year]);if(o.new&&!lab(o))f.push('No experience needed');return f.length?`<p class="fit">${f.map(x=>`<span>${x}</span>`).join(' \u00b7 ')}</p>`:''};
 /* never suggested first: limited to a group the filters do not ask about, or open only in the first week of term. MUSE is for engineering students */
-const NOPICK=new Set(['entry-point-program-students-disabilities','ursa','summer-program-undergraduate-researchers-spur-carnegie-mellon-university']);
+const NOPICK=new Set(['cee','entry-point-program-students-disabilities','ursa','summer-program-undergraduate-researchers-spur-carnegie-mellon-university']);
 /* up to five research entries that fit the chosen year, field and status. At most two are labs unless there is nothing else */
-function picks(r){if(!(F.year||F.area||F.intl||byP())||F.q||F.date||F.pre||F.kind==='job')return[];if(byP())return best(r,5);
+function picks(r){if(!(F.year||F.area||F.intl||byP())||F.q||F.date||F.pre||F.kind==='job'&&!byP())return[];if(byP())return best(r,5);
 const c=r.filter(o=>o.kind!=='job'&&!NOPICK.has(o.id)&&(o.id!=='muse'||F.area==='c')&&!o.ev&&!o.exp&&!o.opens&&(!o.ta||F.year==='g')&&(!F.year||o.yr.includes(F.year))&&(!F.intl||o.vis==='camp'||o.vis==='yes'&&o.ck[0]==='o'||o.vis==='cond')&&(o.date?left(o.date)>=14&&left(o.date)<=SEASON:o.open)).sort((a,b)=>b.new-a.new||rank(a)-rank(b));
 /* with the international box ticked, programs with visa conditions only fill the places left over */
 const a=[],b=[],d=[];let t=0;c.forEach(o=>F.intl&&o.vis==='cond'?d.push(o):o.kind==='tara'&&++t>2?b.push(o):a.push(o));const z=[...a,...b,...d];return z.slice(0,5)}
-let SC=false;const TW0=$('top').querySelector('.why').textContent;
+let SC=false;const RN0=$('recn').textContent,TW0=$('top').querySelector('.why').textContent;
 function list(){terms=parse(F.q);let n=terms.length,r=O.filter(o=>match(o,n));while(!r.length&&n>1){n--;r=O.filter(o=>match(o,n))}const W=n<terms.length?terms.map(g=>1/(1+O.filter(o=>hit(o,g)).length)):0,sc=o=>W?terms.reduce((t,g,i)=>t+(hit(o,g)?W[i]:0),0):0;r=r.map(o=>[o,sc(o)]).sort((a,b)=>b[1]-a[1]||(DL?0:tier(b[0])-tier(a[0]))||rank(a[0])-rank(b[0])).map(x=>x[0]);
 const gone=o=>o.date&&left(o.date)<0&&!o.opens&&F.pre!=='saved'&&!F.date,cl=r.filter(gone),lv=r.filter(o=>!gone(o)),hide=!SC&&lv.length&&cl.length;if(hide)r=lv;$('closed').hidden=!hide;$('closed').dataset.n=cl.length;$('closed').textContent=`Show closed programs (${cl.length})`;
 const T5=picks(r),r0=r;$('nofit').hidden=!!T5.length||!r.length||!(F.year||F.area)||!!F.q||!!F.date||!!F.pre||F.kind==='job';
 $('count').textContent=n<terms.length&&r.length?`Nothing matches every word. Close results: ${r.length}`:(r.length===1?'1 result':r.length+' results');
 $('top').hidden=!T5.length;$('top').firstChild.textContent=T5.length===1?'Start with this one':'Start with these '+T5.length;$('top').querySelector('.why').textContent=byP()?'Each fits your profile, and is open now or closes at least two weeks from today. Check any conditions shown.':TW0;$('tops').innerHTML=T5.map(o=>hasP()?row(o):row(o).replace('<p class="nt">',()=>fit(o)+'<p class="nt">')).join('');
 $('by').hidden=!hasP()||!r0.length;$('by').firstChild.textContent=DL?'Sorted by deadline.':'Best matches for your profile come first.';$('by').children[1].textContent=DL?'Sort by my profile':'Sort by deadline';
-const HM=hasP()?best(O,5):[];$('recy').hidden=!hasP();$('recq').hidden=hasP()||WAIT;$('pgo').hidden=!hasP();$('recn').hidden=!!HM.length;$('recs').innerHTML=HM.map(row).join('');r=r.filter(o=>!T5.includes(o));$('rest').hidden=!r.length;
+if(hasP())PH={...P,year:P.year||'',intl:P.intl||'',kinds:P.kinds||[]};const HM=hasP()?best(O,5):[];$('recy').hidden=!hasP();$('recq').hidden=hasP()||WAIT;$('pgo').hidden=!hasP();$('recn').hidden=!!HM.length;$('recs').innerHTML=HM.map(row).join('');PH=null;const KN='Nothing open right now fits the types you chose in your profile.';$('recn').textContent=P.kinds?.length?KN:RN0;$('kn').hidden=!(byP()&&P.kinds?.length&&!T5.length&&r0.length&&!F.q&&!F.date&&!F.pre&&!F.kind&&$('nofit').hidden);r=r.filter(o=>!T5.includes(o));$('rest').hidden=!r.length;
 $('list').innerHTML=r.slice(0,F.n).map(row).join('')||(r0.length?'':'<p class="empty">Nothing matches. Try another word or clear the filters.</p>');
 const soon=k=>O.filter(o=>o.kind===k&&!o.ev&&!o.opens&&(o.date?left(o.date)>=0&&left(o.date)<=60:o.open)&&!HM.includes(o)).sort((a,b)=>tier(b)-tier(a)||(a.date||'9')<(b.date||'9')?-1:1);
 $('open').innerHTML=soon('campus').slice(0,4).map(row).join('');$('away').innerHTML=soon('summer').filter(o=>o.date).slice(0,4).map(row).join('');
@@ -1017,7 +1026,7 @@ $('ha').innerHTML=$('area').innerHTML;
 $('by').children[1].onclick=()=>{DL=!DL;F.n=15;list()};
 /* the profile fills in the home form, unless the visitor already chose something there */
 let HP={y:'',i:false};const heroP=()=>{if($('hy').value===HP.y)$('hy').value=HP.y=P.year||'';if($('hi').checked===HP.i)$('hi').checked=HP.i=P.intl==='y'};
-document.addEventListener('profile',()=>{DL=false;MC={};MK='';heroP();list()});
+document.addEventListener('profile',()=>{DL=false;MC={};MK='';heroP();list();fill();mail()});
 $('fit').onsubmit=e=>{e.preventDefault();set({...F0,year:$('hy').value,area:$('ha').value,intl:$('hi').checked});syncF();location.hash=pack()};
 $('reset').onclick=()=>{set({...F0});syncF()};
 /* a view as a link: letters, digits and hyphens only */
@@ -1091,15 +1100,20 @@ if(first){first=0;clearTimeout(tm);attach(b,N).then(ok=>ok&&msg('Saved to your a
 var P={},MAJX={econ:'Economics',earth:'Earth, environment and geography',und:'Undecided'};
 const PF='fr-profile',PA=[...$('area').options].filter(o=>o.value).map(o=>[o.value,o.textContent]),PK2=[...$('kind').options].filter(o=>o.value).map(o=>[o.value,o.textContent]);
 function pclean(p){if(!p||typeof p!=='object')return{};const mj=k=>MAJ[k]||MAJX[k]?k:'',g=p.gpa===null||p.gpa===''||p.gpa===undefined?NaN:+p.gpa,yn=v=>v==='y'||v==='n'?v:'',pick=(a,L)=>Array.isArray(a)?L.map(x=>x[0]).filter(x=>a.includes(x)):[];
-const q={major:mj(p.major),major2:mj(p.major2),year:/^[1234g]$/.test(p.year)?p.year:'',gpa:g>=0&&g<=4?g:null,intl:yn(p.intl),exp:yn(p.exp),areas:pick(p.areas,PA),kinds:pick(p.kinds,PK2)};
-return q.major||q.major2||q.year||q.gpa!==null||q.intl||q.exp||q.areas.length||q.kinds.length?q:{}}
+const q={major:mj(p.major),mname:typeof p.mname==='string'?p.mname.replace(/\s+/g,' ').trim().slice(0,60):'',major2:mj(p.major2),year:/^[1234g]$/.test(p.year)?p.year:'',gpa:g>=0&&g<=4?g:null,intl:yn(p.intl),exp:yn(p.exp),areas:pick(p.areas,PA),kinds:pick(p.kinds,PK2)};
+return q.major||q.mname||q.major2||q.year||q.gpa!==null||q.intl||q.exp||q.areas.length||q.kinds.length?q:{}}
 let PL=null,pun=false;/* PL: the copy in this browser; pun: the form has changes that are not saved */
 const pkeep=v=>{PL=v;try{v?localStorage.setItem(PF,JSON.stringify(v)):localStorage.removeItem(PF);return 1}catch{return 0}};
 const pset=p=>{const c=JSON.stringify(p)!==JSON.stringify(P);P=p;if(c){if(!pun)pform();document.dispatchEvent(new Event('profile'))}};
 const psend=()=>{const b=be,v=PL;return b.put('-profile',{...v.p}).then(()=>{if(PL===v)pkeep(null);return true}).catch(e=>{if(b===be)be=null;throw e})};
 /* called after each successful read of account u; R is the profile found there, or null */
 async function pin(R,u){R=pclean(R);if(PL&&PL.u===u&&PL.d||PL&&!PL.u&&!Object.keys(R).length&&Object.keys(PL.p).length){pkeep({p:PL.p,u,d:1});pset(PL.p);return psend()}pkeep(null);pset(R);return true}
-function pform(){$('pmaj').value=P.major||'';$('pmaj2').value=P.major2||'';$('pyr').value=P.year||'';$('pgpa').value=P.gpa??'';$('pint').value=P.intl||'';$('pexp').value=P.exp||'';document.querySelectorAll('#pf [type=checkbox]').forEach(c=>c.checked=!!P[c.name]?.includes(c.value))}
+/* names of the majors in each group. A group whose first entry is not empty has a name that suits nearly everyone in it */
+var MN={cs:['Computer Science','Information Sciences','Computer Science and Statistics'],ece:['Electrical and Computer Engineering','Electrical Engineering','Computer Engineering'],mech:['','Mechanical Engineering','Civil Engineering','Industrial Engineering','Aerospace Engineering','Nuclear Engineering'],mse:['','Materials Science and Engineering','Chemical Engineering'],bioe:['Bioengineering'],math:['Mathematics and Statistics','Mathematics','Statistics','Actuarial Science'],phys:['Physics','Engineering Physics','Astronomy'],chem:['Chemistry','Biochemistry'],bio:['Biology','Integrative Biology','Molecular and Cellular Biology'],neuro:['Neuroscience'],ag:['','Crop Sciences','Animal Sciences'],food:['Food Science','Nutrition'],health:['','Kinesiology','Community Health','Speech and Hearing Science'],psych:['Psychology'],hdfs:['Human Development and Family Studies'],edu:['','Elementary Education','Special Education','Social Work'],pol:['Political Science','Labor and Employment Relations'],bus:['','Accountancy','Finance','Marketing','Management','Advertising'],art:['Art and Design'],hum:['','English','History','Philosophy','Linguistics'],econ:['Economics'],earth:['','Geology','Geography','Atmospheric Sciences','Environmental Sciences']};
+const mdef=k=>MN[k]?.[0]||'';let MD='';
+const mlist=()=>{const k=$('pmaj').value,n=(MN[k]||[]).filter(Boolean);$('pmnl').innerHTML=n.map(x=>`<option value="${x}"></option>`).join('');$('pmn').placeholder=n[0]||'Statistics'};
+$('pmaj').addEventListener('change',()=>{if($('pmn').value.trim()===MD||MN[MA0]?.includes($('pmn').value.trim()))$('pmn').value=mdef($('pmaj').value);MD=mdef($('pmaj').value);MA0=$('pmaj').value;mlist()});let MA0='';
+function pform(){$('pmaj').value=P.major||'';MA0=P.major||'';MD=mdef(MA0);$('pmn').value=P.mname||MD;mlist();$('pmaj2').value=P.major2||'';$('pyr').value=P.year||'';$('pgpa').value=P.gpa??'';$('pint').value=P.intl||'';$('pexp').value=P.exp||'';document.querySelectorAll('#pf [type=checkbox]').forEach(c=>c.checked=!!P[c.name]?.includes(c.value))}
 {const mo=[...Object.entries(MAJ).map(([k,v])=>[k,v[0]]),...Object.entries(MAJX)].map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('pmaj').innerHTML=$('pmaj2').innerHTML='<option value="">Choose if you like</option>'+mo;
 const box=(n,L)=>L.map(([k,t])=>`<label class="chk"><input type="checkbox" name="${n}" value="${k}"><span>${t}</span></label>`).join('');$('parea').innerHTML=box('areas',PA);$('pkind').innerHTML=box('kinds',PK2);
 try{const v=JSON.parse(localStorage.getItem(PF));if(v?.p){PL={p:pclean(v.p),u:v.u||'',d:v.d?1:0};P=PL.p}}catch{}pform();
@@ -1107,7 +1121,7 @@ const store=async done=>{gen++;pun=false;const kept=pkeep({p:P,u:own,d:own?1:0})
 else{$('pst').textContent=!kept?'This browser blocks saving, so your profile will be lost on reload.':done||'Profile saved in this browser.';if(!own&&!Object.keys(P).length)pkeep(null)}};
 $('pf').oninput=()=>{pun=true;$('pst').textContent=''};
 $('pf').onsubmit=e=>{e.preventDefault();const g=$('pgpa').value.trim().replace(',','.');if(g&&!(/^\d(\.\d*)?$/.test(g)&&+g<=4)){$('pst').textContent='Enter a GPA from 0 to 4.';$('pgpa').focus();return}
-const on=n=>[...document.querySelectorAll(`#pf [name=${n}]:checked`)].map(c=>c.value);P=pclean({major:$('pmaj').value,major2:$('pmaj2').value,year:$('pyr').value,gpa:g,intl:$('pint').value,exp:$('pexp').value,areas:on('areas'),kinds:on('kinds')});pform();store()};
+const on=n=>[...document.querySelectorAll(`#pf [name=${n}]:checked`)].map(c=>c.value);P=pclean({major:$('pmaj').value,mname:$('pmn').value,major2:$('pmaj2').value,year:$('pyr').value,gpa:g,intl:$('pint').value,exp:$('pexp').value,areas:on('areas'),kinds:on('kinds')});pform();store()};
 $('pclr').onclick=()=>{P={};pform();store('Profile cleared.')}}
 
 /* email */
@@ -1155,7 +1169,7 @@ const LB={};document.querySelectorAll('#mf [data-k]').forEach(l=>{const e=l.quer
 const ver=()=>PU[$('mp').value][2]['abcd'.indexOf($('m0').value)];
 /* show the fields this version uses. A field whose meaning changes keeps its own answer for each version, so text never lands in the wrong email */
 const AN={};let cur=null;
-function pur(st){const P=PU[$('mp').value];$('m0').innerHTML=P[2].map((x,i)=>`<option value="${'abcd'[i]}">${x[0]}</option>`).join('');$('m0').value=st&&'abcd'.indexOf(st)>=0&&'abcd'.indexOf(st)<P[2].length?st:'a';
+function pur(st){if(!st&&$('mp').value==='join'&&beg()){st='d';AD=true}const P=PU[$('mp').value];$('m0').innerHTML=P[2].map((x,i)=>`<option value="${'abcd'[i]}">${x[0]}</option>`).join('');$('m0').value=st&&'abcd'.indexOf(st)>=0&&'abcd'.indexOf(st)<P[2].length?st:'a';
 const V=ver(),id=$('mp').value+$('m0').value;if(cur&&cur.id!==id){Object.entries(LB).forEach(([k,L])=>{const e=L[3];AN[(cur.V[2][k]?cur.id:'')+k]=e.value});Object.entries(LB).forEach(([k,L])=>{const e=L[3],o=V[2][k];e.value=AN[(o?id:'')+k]??(o&&e.type==='number'?o[1]:o?'':e.value)})}cur={id,V};Object.entries(LB).forEach(([k,[l,t,ph,e]])=>{const o=V[2][k]||[];l.hidden=!V[1].includes(k);l.querySelector('span').textContent=o[0]||t;if(e.tagName!=='SELECT')e.placeholder=o[1]||ph});
 $('mt').innerHTML=P[1].map(x=>`<li>${x}</li>`).join('');mail()}
 function mail(){const g=k=>LB[k][3].value.trim()||B,end=x=>x.replace(/\.$/,''),low=x=>/^(The|A|An|How|Why|What|When|Where|Whether|Your|Their|Its|Using|Built|Wrote|Made|Used|Designed|Developed|Analy[sz]ed|Trained|Created|Collected|Cleaned|Ran|Led|Taught|Helped|Asked|Finished|Read|Join|Worked|Studied|Tested|Implemented|My)\b/.test(x)?x[0].toLowerCase()+x.slice(1):x,act=x=>low(end(x).replace(/^(I|we)(\s+(have|had|will)|['\u2019](ve|ll))?\s+/i,''));
@@ -1166,8 +1180,8 @@ v.j=act(v.j);v.s=act(v.s);v.R=low(end(v.r));v.i=low(end(v.i));v.k=end(v.k);
 v.r=act(v.r);for(const k of'xdcg')v[k]=low(end(v[k]));
 v.me=`I am ${v.n}, a ${v.y} in ${v.m} at UIUC`;
 const E=ver()[3](v);const sb=document.createElement('b');sb.textContent='Subject: '+E[0];$('out').replaceChildren(sb,`\n\nDear ${/^Dr\./.test(by[ML]?.name)&&by[ML].name.split(' ').pop()===v.p?'Dr.':'Professor'} ${v.p},\n\n${E.slice(1).join('\n\n')}\n\nThank you,\n${v.n}`);
-const b=$('out').textContent.split(B).length-1;$('mb').textContent=b?b===1?'1 blank still to fill in':b+' blanks still to fill in':'';about();try{sessionStorage.setItem('fr-mail',JSON.stringify(ms.map(e=>e.value)));sessionStorage.setItem('fr-lab',JSON.stringify({ML,AD,YU,TU,TL}))}catch{}}
-$('mc').onclick=()=>{ms.forEach(e=>{if(e.tagName!=='SELECT')e.value=e.id==='m8'?'8':''});for(const k in AN)delete AN[k];$('m3').value=$('m9').value=TU=ML=TL='';YU=false;mail();$('m1').focus()};
+const b=$('out').textContent.split(B).length-1;$('mb').textContent=b?b===1?'1 blank still to fill in':b+' blanks still to fill in':'';$('m4h').hidden=!MA||!!P.mname||$('m4').value!==MA;about();try{sessionStorage.setItem('fr-mail',JSON.stringify(ms.map(e=>e.value)));sessionStorage.setItem('fr-lab',JSON.stringify({ML,AD,YU,TU,TL,MA,VU}))}catch{}}
+$('mc').onclick=()=>{ms.forEach(e=>{if(e.tagName!=='SELECT')e.value=e.id==='m8'?'8':''});for(const k in AN)delete AN[k];$('m3').value=$('m9').value=TU=ML=TL=MA='';YU=VU=false;mail();$('m1').focus()};
 ms.forEach(e=>e.addEventListener('input',()=>e.id==='mp'?pur():e.id==='m0'?pur(e.value):mail()));
 $('copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText($('out').textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren($('out'));b.textContent='Selected, press copy'}setTimeout(()=>b.textContent='Copy email',2500)};
 
@@ -1232,7 +1246,10 @@ const TK={D:'((?:'+MO.join('|')+') \\d+(?:, \\d{4})?)',N:'(1 day|\\d+ days)','#'
 ["Some changes have not reached your account yet. Log out again to discard them.","有些更改还没有保存到你的账户。再点一次退出登录就会放弃这些更改。","有些變更還沒有儲存到你的帳戶。再按一次退出登入就會放棄這些變更。","일부 변경 내용이 아직 계정에 저장되지 않았습니다. 다시 로그아웃하면 변경 내용이 사라집니다.","Algunos cambios aún no están en tu cuenta. Cierra sesión otra vez para descartarlos."],
 ["Everything you save. Passed deadlines and rejections move to the bottom.","你保存的内容都在这里。已过截止日期的和被拒绝的会移到最下面。","你儲存的內容都在這裡。已過截止日期的和被拒絕的會移到最下面。","저장한 항목이 모두 여기에 있습니다. 마감이 지났거나 불합격한 항목은 맨 아래로 이동합니다.","Todo lo que guardas. Los plazos vencidos y los rechazos pasan al final."]].forEach(w=>{if(!LX.k.includes(w[0]))['k','zh','tw','ko','es'].forEach((l,i)=>LX[l].push(w[i]))});
 /* profile matching */
-[["Recommended for you", "为你推荐", "為你推薦", "회원님을 위한 추천", "Recomendado para ti"],
+[["Exact major, used in your emails", "具体专业名称，写邮件时会用到", "具體專業名稱，寫郵件時會用到", "정확한 전공 이름(이메일에 사용)", "Nombre exacto de tu carrera, para tus correos"],
+["From your profile. Check that it is your exact major.", "来自个人资料，请确认这是你的具体专业。", "來自個人資料，請確認這是你的具體專業。", "프로필에서 가져왔습니다. 정확한 전공인지 확인하세요.", "Viene de tu perfil. Comprueba que sea tu carrera exacta."],
+["Nothing open right now fits the types you chose in your profile.", "你在资料里选的类型，现在没有合适的开放项目。", "你在資料裡選的類型，現在沒有合適的開放項目。", "프로필에서 고른 유형 중 지금 열려 있는 알맞은 항목이 없습니다.", "Ahora no hay nada abierto que encaje con los tipos que elegiste en tu perfil."],
+["Recommended for you", "为你推荐", "為你推薦", "회원님을 위한 추천", "Recomendado para ti"],
 ["Matched to your profile. Check each program's own rules before you apply.", "根据你的个人资料挑选。申请前请查看项目自己的要求。", "根據你的個人資料挑選。申請前請查看項目自己的要求。", "프로필에 맞춰 골랐습니다. 지원하기 전에 각 프로그램의 조건을 확인하세요.", "Elegidos según tu perfil. Consulta las reglas de cada programa antes de postularte."],
 ["See your matches", "查看适合你的项目", "查看適合你的項目", "나에게 맞는 항목 보기", "Ver lo que encaja contigo"],
 ["Edit profile", "修改资料", "修改資料", "프로필 수정", "Editar perfil"],
@@ -1283,7 +1300,7 @@ const QW=Object.entries(LX.q).flatMap(([en,w])=>w.split(' ').map(x=>[x,en])).sor
 function toEn(q){let t=q.toLowerCase();QW.forEach(([w,en])=>{if(/[^\x00-\x7f]/.test(w)&&!/[\u00c0-\u024f]/.test(w))t=t.replaceAll(w,' '+en+' ')});return t.split(/\s+/).map(w=>L==='es'&&norm(w).trim()&&QW.find(x=>norm(x[0])===norm(w))?.[1]||w).join(' ')}
 const cjk=q=>(q.match(/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/g)||[]).map(w=>({cj:w}));
 
-const boot=d=>{if(!d?.m)try{const m=JSON.parse(sessionStorage.getItem('fr-mail'));if(Array.isArray(m)&&PU[m.at(-1)])d={...d,m}}catch{}if(d?.F){Object.assign(F,d.F);syncF()}d?.m?.forEach((v,i)=>{if(ms[i]&&v!=null)ms[i].value=v});d?.a?.forEach((v,i)=>$(['an','ad','al'][i]).value=v);YU=!!$('m3').value;TU=$('m9').value;try{const a=JSON.parse(sessionStorage.getItem('fr-lab'));if(a)({ML='',AD=false,YU=false,TU='',TL=''}=a)}catch{}if(!$('mp').value)$('mp').value='join';pur(d?.m?.[10]);heroP();list();route(!!d?.F);track(1);let l0='en';try{l0=localStorage.getItem('uiuc-opps-lang')||'en'}catch{}lang(l0==='tw'?'zh':l0);connect()};
+const boot=d=>{if(!d?.m)try{const m=JSON.parse(sessionStorage.getItem('fr-mail'));if(Array.isArray(m)&&PU[m.at(-1)])d={...d,m}}catch{}if(d?.F){Object.assign(F,d.F);syncF()}d?.m?.forEach((v,i)=>{if(ms[i]&&v!=null)ms[i].value=v});d?.a?.forEach((v,i)=>$(['an','ad','al'][i]).value=v);YU=!!$('m3').value;TU=$('m9').value;try{const a=JSON.parse(sessionStorage.getItem('fr-lab'));if(a)({ML='',AD=false,YU=false,TU='',TL='',MA='',VU=false}=a)}catch{}if(!$('mp').value)$('mp').value='join';pur(d?.m?.[10]);heroP();list();route(!!d?.F);track(1);let l0='en';try{l0=localStorage.getItem('uiuc-opps-lang')||'en'}catch{}lang(l0==='tw'?'zh':l0);connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({F,m:ms.map(e=>e.value),a:['an','ad','al'].map(i=>$(i).value)}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }

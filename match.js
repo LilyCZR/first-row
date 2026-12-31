@@ -137,6 +137,31 @@ iujh hum
 kam-curatorial art hum
 disruption-lab bus cs ece
 cee mech
+hs *
+park *
+icf *
+ptj *
+ecf cs ece mech mse bioe
+ecfv cs ece mech mse bioe
+old-sturbridge-village-internship hum edu ag
+smithsonian-national-air-and-space-museum-summer-internship-program *
+museum-seminar-muse-internship-program-met art hum
+american-studies-journalism-and-communications-internship-program pol hum
+discovery-hall-environmental-education-internship-marine-science-dhp bio earth edu
+cat-coop mech ece ag
+duolingo art cs
+js-fttp cs math econ bus
+js-bridge bus econ math cs
+citadel cs math econ bus
+bny-1 bus econ
+bny-2 bus econ
+rings cs
+ramp cs
+mlh cs
+explore cs
+twosigma cs
+step cs
+citi bus econ
 brookings-internship-program econ pol bus
 ra-gbrl bus econ psych
 ra-dsrs bus cs math econ
@@ -196,11 +221,11 @@ ra-dobrucki bioe bio neuro phys chem`;
     return { no, lvl, low, why, score: s, tier: no ? -1 : Math.max(0, (lvl ?? 2) - (low ? 2 : 0)) + (lvl !== 0 && !low && kinds.includes(o.kind) ? 3 : 0) };
   }
 
-  /* the few to show first. list: [entry, result] pairs that are open now. The student's own choice of kinds decides, or a mix when there is none */
+  /* the few to show first. list: [entry, result] pairs that are open now. Only the kinds the student chose, even when that leaves nothing, or a mix when they chose none */
   function top(list, p, n) {
     const kinds = p.kinds || [], told = l => l === null || l > 0;
     let c = list.filter(([, r]) => !r.no && !r.low && told(r.lvl)).sort((a, b) => b[1].score - a[1].score);
-    if (kinds.length) { const k = c.filter(([o]) => kinds.includes(o.kind)); if (k.length) c = k; }
+    if (kinds.length) c = c.filter(([o]) => kinds.includes(o.kind));
     else c = c.filter(([o]) => o.kind !== 'job');
     const named = c.filter(([, r]) => r.lvl === 3);
     if (named.length >= 3) c = named;
