@@ -22,6 +22,7 @@
   /* the server no longer accepts this login: password reset, account deleted or disabled */
   const DEAD = ['TOKEN_EXPIRED', 'USER_DISABLED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN', 'MISSING_REFRESH_TOKEN'];
   const $ = id => document.getElementById(id);
+  const tongue = () => ({ zh: 'zh-CN' })[$('lang').value] || $('lang').value;
 
   async function http(url, opt) {
     let r;
@@ -82,6 +83,37 @@
   window.SITE_API = {
     async start(ctx) {
       let w = null, busy = false, seen = 0, warned = false;
+      /* the notice for an unverified email, shown on the account and profile pages. sent: an email went out from this page */
+      let sent = false;
+      function notice(err = '') {
+        document.querySelectorAll('.vfy').forEach(d => {
+          d.hidden = !me || me.v !== 0;
+          if (d.hidden) { d.textContent = ''; return; }
+          d.innerHTML = `<h3>Verify your email</h3><p><strong class="vem"></strong></p>
+            <p>Open the link we email you. It shows that password reset emails can reach you. You can keep using the site without it.</p>
+            ${sent ? '<p class="vsp"></p>' : ''}<p>If this address is wrong, delete the account in account settings and create a new one.</p>
+            <button type="button">${sent ? 'Send it again' : 'Send the email'}</button><p role="alert" class="ver"></p>`;
+          d.querySelector('.vem').textContent = me.e; d.querySelector('.ver').textContent = err;
+          if (sent) d.querySelector('.vsp').textContent = 'The email has been sent. ' + SPAM;
+          d.querySelector('button').onclick = e => { e.target.disabled = true; verify(); };
+        });
+      }
+      async function verify() {
+        const who = me;
+        try { await auth('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await token() }, tongue()); if (me === who) { sent = true; notice(); } }
+        catch (x) { if (me === who) notice(x.message); }
+      }
+      /* v: 1 verified, 0 not. Asked again on each visit until it is 1; when the question fails, nothing is shown */
+      async function checked() {
+        const who = me; if (!who || who.v === 1) return;
+        try {
+          const u = (await auth('lookup', { idToken: await token() })).users?.[0];
+          if (me !== who || !u) return;
+          const v = u.emailVerified ? 1 : 0; if (who.v === v) return;
+          who.v = v; if (v) try { localStorage.setItem(KEY, JSON.stringify(who)); } catch {}
+          notice();
+        } catch {}
+      }
       const name = (nav, tab) => { ctx.link.textContent = nav; if ($('sg0')) $('sg0').textContent = tab; if ($('mout')) $('mout').hidden = nav === 'Log in'; };
       const nudge = on => { if ($('mineacct')) $('mineacct').hidden = !on; };
 
@@ -103,7 +135,7 @@
       const out = () => { forget(); ctx.detach(); form('login'); };
 
       function signedIn() {
-        w = writer(me.u); nudge(false);
+        w = writer(me.u); nudge(false); notice(); checked();
         name('Account', 'Account settings');
         ctx.box.innerHTML = `<p class="lead">Logged in as <strong id="who"></strong>. Your applications are saved to this account.</p>
           <p id="acst" role="status" style="margin-top:12px;font-weight:700"></p>
@@ -140,13 +172,13 @@
         };
       }
 
-      const reset = email => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email }, { zh: 'zh-CN' }[$('lang').value] || $('lang').value)
+      const reset = email => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email }, tongue())
         .catch(e => { if (e.code !== 'EMAIL_NOT_FOUND') throw e; });
 
       function form(mode, note = '') {
         const reg = mode === 'register', fgt = mode === 'reset', keep = $('em')?.value || '';
         const go = reg ? 'Create account' : fgt ? 'Send reset link' : 'Log in';
-        name('Log in', 'Log in'); nudge(true);
+        name('Log in', 'Log in'); nudge(true); sent = false; notice();
         ctx.box.innerHTML = `<p class="lead">An account keeps your saved list on all your devices. The rest of the site works without one.</p>
           <form id="auth" style="max-width:420px;margin-top:24px;display:grid;gap:14px">
           <h3 style="font-size:22px">${reg ? 'Create an account' : fgt ? 'Reset password' : 'Log in'}</h3>
@@ -166,7 +198,8 @@
           try {
             if (fgt) { await reset(email); $('err').textContent = 'If that email has an account, a reset link is on its way. ' + SPAM; return; }
             take(await auth(reg ? 'signUp' : 'signInWithPassword', { email, password: $('pw').value, returnSecureToken: true }));
-            signedIn(); location.hash = reg && !ctx.hasProfile?.() ? 'profile' : 'mine'; await sync();
+            if (reg) me.v = 0;
+            signedIn(); if (reg) verify(); location.hash = reg && !ctx.hasProfile?.() ? 'profile' : 'mine'; await sync();
           } catch (x) { if (f.isConnected) { $('err').textContent = x.message; b.disabled = false; } }
         };
       }
@@ -175,7 +208,7 @@
       if (me) { signedIn(); ctx.msg('Connecting to your saved list…'); sync(); } else { form('login'); ctx.msg(GUEST); }
 
       /* pick up changes from other devices, and retry after a lost connection */
-      const again = () => { if (document.visibilityState === 'visible' && (!ctx.on() || Date.now() - seen > 60000)) sync(); };
+      const again = () => { if (document.visibilityState === 'visible') checked(); if (document.visibilityState === 'visible' && (!ctx.on() || Date.now() - seen > 60000)) sync(); };
       document.addEventListener('visibilitychange', again); addEventListener('online', again);
       /* logged in or out in another tab */
       addEventListener('storage', e => {
